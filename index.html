@@ -3,1274 +3,1289 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>God In Deads — gid · Lua Script</title>
-
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070708' stroke='%23232329' stroke-width='1.5'/%3E%3Cpath d='M16 5L18.4 13.6L27 16L18.4 18.4L16 27L13.6 18.4L5 16L13.6 13.6Z' fill='%23ededef'/%3E%3C/svg%3E">
+<title>God In Deads — gid · In-Game Lua Suite</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050507' stroke='%23232329' stroke-width='1.5'/%3E%3Cpath d='M16 5L18.4 13.6L27 16L18.4 18.4L16 27L13.6 18.4L5 16L13.6 13.6Z' fill='%23dc2638'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #070708;
-    --surface: #0d0d10;
-    --surface-hover: #131318;
-    --border: #1e1e24;
-    --border-bright: #34343e;
-    --text-main: #ededef;
-    --text-muted: #8a8a96;
-    --text-dim: #555560;
-  }
+:root {
+  --bg: #050507;
+  --surface: rgba(14, 14, 18, 0.72);
+  --surface-solid: #0c0c10;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #f4f4f6;
+  --muted: #8b8d98;
+  --accent: #dc2638;
+  --accent-glow: rgba(220, 38, 56, 0.25);
+  --btn-bg: #f4f4f6;
+  --btn-text: #050507;
+}
+[data-theme="monochrome"] { --accent: #ffffff; --accent-glow: rgba(255,255,255,0.18); }
+[data-theme="cosmic"] { --accent: #6366f1; --accent-glow: rgba(99,102,241,0.25); }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden; line-height: 1.5;
+  min-height: 100vh;
+}
 
-  html {
-    scroll-behavior: smooth;
-    background-color: var(--bg);
-    color: var(--text-main);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
+/* ============= PRELOADER ============= */
+#preloader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #050507;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#preloader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-capsule {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 22px; border-radius: 999px;
+  background: rgba(18, 18, 22, 0.9);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+}
+.dot-matrix { display: grid; grid-template-columns: repeat(5, 4px); gap: 3px; }
+.dot-matrix span {
+  width: 4px; height: 4px; border-radius: 1px;
+  background: var(--accent); opacity: 0.2;
+  animation: pulseDot 1.1s infinite ease-in-out;
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.18; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+.loader-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; letter-spacing: 0.04em; color: var(--text);
+}
 
-  body {
-    background-color: var(--bg);
-    overflow-x: hidden;
-    min-height: 100vh;
-  }
+/* ============= BG LAYER ============= */
+#space-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.grid-ruler-top {
+  position: fixed; top: 64px; left: 0; right: 0; height: 22px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 28px;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  color: rgba(255,255,255,0.22);
+  pointer-events: none; z-index: 1;
+}
+.bg-hud-layer { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.hud-float {
+  position: absolute; pointer-events: auto; cursor: grab; user-select: none;
+  background: rgba(14, 14, 18, 0.58);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px; padding: 9px 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: rgba(244,244,246,0.72);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+  opacity: 0.72;
+}
+.hud-float:hover { opacity: 1; border-color: var(--accent); box-shadow: 0 0 22px var(--accent-glow); }
+.hud-float:active { cursor: grabbing; }
+.hud-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; font-size: 10px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding-bottom: 4px;
+}
+.hud-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.hud-row { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; padding: 2px 0; }
+.hud-val { color: var(--accent); }
 
-  /* ==================== ПРЕЛОАДЕР ==================== */
-  #preloader {
-    position: fixed; inset: 0; z-index: 9999;
-    background-color: #070708;
-    background-image: radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
-    background-size: 16px 16px;
-    display: flex; align-items: center; justify-content: center;
-    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.7s ease;
-  }
-  #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+/* ============= HEADER ============= */
+header {
+  position: sticky; top: 0; z-index: 50;
+  height: 64px;
+  background: rgba(5, 5, 7, 0.78);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 600; font-size: 15px; letter-spacing: -0.02em;
+  text-decoration: none; color: var(--text);
+}
+.brand-star { color: var(--accent); font-size: 18px; text-shadow: 0 0 12px var(--accent-glow); }
+.nav-links { display: flex; align-items: center; gap: 26px; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text); }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.pill-btn {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 13px; border-radius: 999px;
+  font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; font-family: inherit;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.pill-btn:hover { border-color: var(--border-strong); background: rgba(255,255,255,0.08); }
+.pill-btn.white { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg); font-weight: 600; }
+.pill-btn.white:hover { opacity: 0.9; transform: translateY(-1px); }
 
-  .loader-capsule {
-    display: flex; align-items: center; gap: 16px;
-    padding: 16px 32px 16px 22px;
-    background: #0c0c0f;
-    border: 1px solid #1f1f26;
-    border-radius: 999px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.06);
-  }
+/* ============= MAIN ============= */
+main { position: relative; z-index: 10; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
-  .matrix-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 4px);
-    grid-template-rows: repeat(5, 4px);
-    gap: 3px;
-  }
-  .matrix-dot {
-    width: 4px; height: 4px; border-radius: 1px;
-    background: rgba(237,237,239,0.14);
-    transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
-  }
-  .matrix-dot.active {
-    background: #ededef;
-    box-shadow: 0 0 8px rgba(237,237,239,0.7);
-    transform: scale(1.1);
-  }
-  .matrix-dot.mid { background: rgba(237,237,239,0.45); }
+/* ============= HERO ============= */
+.hero { padding: 96px 0 56px; text-align: center; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 14px; border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03);
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--muted); margin-bottom: 22px;
+}
+.hero-badge span { color: var(--accent); }
+.hero h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(46px, 7vw, 82px);
+  font-weight: 400; line-height: 1.02;
+  letter-spacing: -0.02em; margin-bottom: 18px;
+}
+.hero h1 em { font-style: italic; color: var(--accent); text-shadow: 0 0 32px var(--accent-glow); }
+.hero p { max-width: 580px; margin: 0 auto 28px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.hero-cta { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.btn-lg {
+  padding: 12px 24px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--btn-bg); color: var(--btn-text);
+  text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: inherit;
+}
+.btn-lg:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,255,255,0.12); }
+.btn-lg.ghost { background: rgba(14,14,18,0.75); color: var(--text); }
 
-  .loader-text {
-    font-size: 17px; font-weight: 500; letter-spacing: -0.01em;
-    font-family: 'JetBrains Mono', monospace;
-    background: linear-gradient(90deg, #686874 0%, #ededef 50%, #686874 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: textShimmer 2.2s linear infinite;
-  }
-  @keyframes textShimmer {
-    0% { background-position: 200% center; }
-    100% { background-position: -200% center; }
-  }
+.hero-stats {
+  display: flex; gap: 44px; margin-top: 48px;
+  flex-wrap: wrap; justify-content: center;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-size: 32px; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  background: linear-gradient(110deg, #f4f4f6 0%, #8b8d98 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+.stat-label {
+  font-size: 10.5px; color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em; margin-top: 8px;
+  text-transform: uppercase;
+}
 
-  /* ==================== WELCOME OVERLAY ==================== */
-  #welcome-overlay {
-    position: fixed; inset: 0; z-index: 500;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(7,7,8,0.56);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    opacity: 0; visibility: hidden;
-    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s ease;
-  }
-  #welcome-overlay.show { opacity: 1; visibility: visible; }
+/* ============= SECTIONS ============= */
+section { padding: 76px 0 24px; }
+.sec-kicker {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase;
+  text-align: center; margin-bottom: 10px;
+}
+.sec-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 400; text-align: center; line-height: 1.08;
+  margin-bottom: 12px;
+}
+.sec-sub {
+  text-align: center; color: var(--muted); font-size: 14px;
+  max-width: 560px; margin: 0 auto 42px;
+}
 
-  .welcome-text {
-    font-size: clamp(32px, 5.5vw, 64px);
-    font-weight: 600; letter-spacing: -0.03em; text-align: center;
-    padding: 0 24px;
-    background: linear-gradient(110deg, #686874 0%, #ffffff 45%, #a0a0ad 70%, #ffffff 100%);
-    background-size: 220% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: heroFlow 3.5s ease-in-out infinite;
-  }
+/* ============= LOADSTRING BLOCK ============= */
+.loadstring-wrap {
+  max-width: 920px; margin: 0 auto;
+  background: rgba(11, 11, 15, 0.86);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+}
+.ls-topbar {
+  height: 42px; padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,0.02);
+  gap: 12px; flex-wrap: wrap;
+}
+.win-dots { display: flex; gap: 7px; }
+.win-dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.14); display: block; }
+.win-dots i:first-child { background: var(--accent); }
+.win-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+.ls-code {
+  padding: 24px 22px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; line-height: 1.7;
+  color: #d4d4dc;
+  white-space: pre-wrap; word-break: break-all;
+  overflow-x: auto;
+}
+.ls-code .str { color: var(--accent); }
+.ls-foot {
+  padding: 12px 22px; border-top: 1px solid var(--border);
+  background: rgba(9,9,12,0.8);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; flex-wrap: wrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--muted);
+}
+.dot-live {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: #4ade80; margin-right: 6px;
+  box-shadow: 0 0 8px rgba(74,222,128,0.6);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-  /* ==================== ОБЩЕЕ ==================== */
-  .page-view { opacity: 0; transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
-  .page-view.visible { opacity: 1; }
+/* ============= CLIENT WINDOW (GID MENU) ============= */
+.client-window-wrap {
+  margin-top: 44px; perspective: 1200px;
+}
+.client-window {
+  background: rgba(11, 11, 15, 0.86);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.03);
+  text-align: left;
+}
+.win-topbar {
+  height: 44px; padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,0.02);
+  gap: 12px;
+}
+.win-body { display: grid; grid-template-columns: 210px 1fr; }
+.win-sidebar {
+  border-right: 1px solid var(--border);
+  padding: 16px 12px;
+  background: rgba(8, 8, 11, 0.5);
+}
+.side-group-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  color: var(--muted); text-transform: uppercase;
+  padding: 6px 10px; letter-spacing: 0.06em;
+}
+.side-item {
+  width: 100%; text-align: left; background: transparent; border: none;
+  color: var(--muted); padding: 9px 12px; border-radius: 8px;
+  font-size: 13px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: all 0.15s; font-family: inherit;
+  margin-bottom: 2px;
+}
+.side-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.side-item.active {
+  color: var(--text); background: rgba(255,255,255,0.07);
+  border-left: 2px solid var(--accent);
+  padding-left: 10px;
+}
+.side-item .cnt {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--muted);
+  background: rgba(255,255,255,0.05);
+  padding: 1px 6px; border-radius: 4px;
+}
+.win-content {
+  padding: 20px 24px;
+  height: 580px; overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.15) transparent;
+}
+.win-content::-webkit-scrollbar { width: 6px; }
+.win-content::-webkit-scrollbar-track { background: transparent; }
+.win-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
 
-  .reveal {
-    opacity: 0; transform: translateY(30px);
-    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .reveal.in-view { opacity: 1; transform: translateY(0); }
+.settings-group { margin-bottom: 26px; }
+.settings-group:last-child { margin-bottom: 0; }
+.group-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px; color: var(--muted);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.group-title::before {
+  content: ''; width: 4px; height: 4px;
+  background: var(--accent); border-radius: 50%;
+  box-shadow: 0 0 6px var(--accent);
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px;
+}
+.setting-chip {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  font-size: 12.5px;
+  transition: all 0.2s ease;
+}
+.setting-chip:hover { border-color: rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); }
+.setting-name { color: #c0c0cc; line-height: 1.35; font-size: 12px; }
+.setting-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--text);
+  flex-shrink: 0;
+  padding: 2px 7px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 5px;
+}
+.setting-value.dim { color: var(--muted); font-style: italic; }
+.setting-value.accent { color: var(--accent); background: var(--accent-glow); }
 
-  /* ==================== NAVBAR ==================== */
-  .navbar {
-    position: sticky; top: 0; z-index: 100;
-    background: rgba(7,7,8,0.78);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border);
-  }
-  .nav-inner {
-    max-width: 1180px; margin: 0 auto; padding: 0 24px;
-    height: 64px; display: flex; align-items: center; justify-content: space-between;
-  }
-  .brand {
-    display: flex; align-items: center; gap: 10px;
-    text-decoration: none; color: var(--text-main);
-    font-weight: 600; font-size: 15px; letter-spacing: 0.05em;
-  }
-  .brand-icon {
-    width: 28px; height: 28px; border-radius: 999px;
-    background: #111115; border: 1px solid var(--border-bright);
-    display: flex; align-items: center; justify-content: center; font-size: 13px;
-  }
-  .nav-links { display: flex; align-items: center; gap: 8px; }
-  .nav-link {
-    color: var(--text-muted); text-decoration: none;
-    font-size: 13.5px; font-weight: 500;
-    padding: 8px 18px; border-radius: 999px;
-    border: 1px solid transparent;
-    transition: color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.2s;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .nav-link:hover {
-    color: var(--text-main); background: #111116;
-    border-color: var(--border); transform: scale(0.97);
-  }
-  .nav-link-tg { border-color: var(--border); color: var(--text-main); }
-  .nav-link-tg:hover { background: #111116; border-color: var(--border-bright); }
-  @media (max-width: 720px) {
-    .nav-links .nav-link:not(.nav-link-tg) { display: none; }
-    .nav-inner { padding: 0 16px; }
-  }
+/* Toggle */
+.switch {
+  width: 32px; height: 18px; border-radius: 999px;
+  background: rgba(255,255,255,0.1); position: relative;
+  flex-shrink: 0; transition: background 0.2s;
+}
+.switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 14px; height: 14px; border-radius: 50%; background: #fff;
+  transition: transform 0.2s;
+}
+.switch.on { background: var(--accent); }
+.switch.on::after { transform: translateX(14px); }
 
-  /* ==================== HERO ==================== */
-  .hero {
-    max-width: 1180px; margin: 0 auto;
-    padding: 110px 24px 90px;
-    display: flex; flex-direction: column; align-items: center;
-    text-align: center; position: relative; overflow: hidden;
-  }
+/* Key badge */
+.key-badge {
+  padding: 2px 8px;
+  background: #14141a;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px; font-weight: 600;
+  color: var(--text);
+  flex-shrink: 0;
+  min-width: 22px; text-align: center;
+}
 
-  .hero-ambient {
-    position: absolute; top: 50%; left: 50%;
-    width: 660px; height: 660px;
-    transform: translate(-50%, -50%);
-    pointer-events: none; opacity: 0.45;
-    animation: ambientSpin 90s linear infinite;
-    z-index: 0;
-  }
-  @keyframes ambientSpin {
-    from { transform: translate(-50%,-50%) rotate(0deg); }
-    to   { transform: translate(-50%,-50%) rotate(360deg); }
-  }
-  .hero > *:not(.hero-ambient) { position: relative; z-index: 1; }
+/* ============= FEATURES 2x2 ============= */
+.feat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.feat-card {
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px;
+  transition: border-color 0.25s;
+}
+.feat-card:hover { border-color: var(--border-strong); }
+.feat-preview {
+  height: 165px; border-radius: 11px;
+  background: rgba(5,5,7,0.75);
+  border: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 18px; padding: 14px;
+  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  overflow: hidden;
+}
+.feat-preview .hud-row { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.feat-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); }
+.feat-card h3 { font-size: 17px; margin: 4px 0 6px; }
+.feat-card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
 
-  .hero-badge {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 14px; border-radius: 999px;
-    background: #0e0e12; border: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 12px; font-family: 'JetBrains Mono', monospace;
-    margin-bottom: 28px;
-  }
+/* ============= STEPS ============= */
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.step-card {
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px;
+  transition: border-color 0.25s;
+}
+.step-card:hover { border-color: var(--border-strong); }
+.step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--accent);
+  letter-spacing: 0.1em; margin-bottom: 14px;
+}
+.step-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.step-desc { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 
-  .hero-title {
-    font-size: clamp(38px, 6.5vw, 76px);
-    font-weight: 700; line-height: 1.05; letter-spacing: -0.035em;
-    max-width: 860px; margin-bottom: 24px;
-    background: linear-gradient(
-      110deg, #52525e 0%, #ededef 25%, #8b8b98 50%, #ffffff 75%, #52525e 100%
-    );
-    background-size: 250% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: heroFlow 4.8s ease-in-out infinite;
-  }
-  @keyframes heroFlow {
-    0%   { background-position: 0% 50%; }
-    50%  { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
+/* ============= FAQ + CONTACTS ============= */
+.faq-wrap { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: start; }
+.support-stack { display: grid; gap: 12px; }
+.sup-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.sup-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.sup-card h4 { font-size: 14px; margin-bottom: 4px; }
+.sup-card p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.sup-link {
+  font-size: 12px; color: var(--text); text-decoration: none;
+  font-weight: 500;
+}
+.sup-link:hover { color: var(--accent); }
+.faq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px; cursor: pointer;
+  transition: border-color 0.2s;
+}
+.faq-item:hover { border-color: var(--border-strong); }
+.faq-q {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 500;
+}
+.faq-q span.num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--accent); margin-right: 6px;
+}
+.faq-a {
+  max-height: 0; overflow: hidden; font-size: 12px; color: var(--muted);
+  transition: max-height 0.25s ease, margin-top 0.25s ease;
+  line-height: 1.55;
+}
+.faq-item.open .faq-a { max-height: 140px; margin-top: 9px; }
 
-  .hero-subtitle {
-    color: var(--text-muted); font-size: 16px; line-height: 1.65;
-    max-width: 600px; margin-bottom: 40px;
-  }
+/* ============= FOOTER ============= */
+footer {
+  margin-top: 84px; padding: 48px 0 36px;
+  border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 28px;
+  font-size: 13px;
+}
+.f-col h5 {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 12px;
+}
+.f-col a {
+  display: block; color: var(--muted); text-decoration: none;
+  margin-bottom: 8px; font-size: 13px;
+  transition: color 0.2s;
+}
+.f-col a:hover { color: var(--text); }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--border); font-size: 11px; color: #4ade80;
+  margin-left: 10px;
+}
 
-  .hero-actions {
-    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
-  }
+/* ============= TOAST & MODAL ============= */
+.toast {
+  position: fixed; bottom: 32px; left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  background: var(--btn-bg); color: var(--btn-text);
+  padding: 12px 26px; border-radius: 999px;
+  font-size: 13px; font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 999;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  .btn-primary {
-    display: inline-flex; align-items: center; justify-content: center;
-    gap: 10px; padding: 15px 34px;
-    background-color: #ededef; color: #070708;
-    border: 1px solid #ffffff; border-radius: 999px;
-    font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 10px 30px rgba(255,255,255,0.08);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.2s ease, box-shadow 0.24s ease;
-  }
-  .btn-primary:hover {
-    transform: scale(0.955); background-color: #dcdce0;
-    box-shadow: 0 4px 16px rgba(255,255,255,0.05);
-  }
-  .btn-primary:active { transform: scale(0.925); }
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: #0c0c10; border: 1px solid var(--border-strong);
+  border-radius: 16px; max-width: 420px; width: 100%; padding: 24px;
+}
 
-  .btn-secondary {
-    display: inline-flex; align-items: center; justify-content: center;
-    gap: 10px; padding: 15px 30px;
-    background: rgba(16,16,20,0.9); color: var(--text-main);
-    border: 1px solid var(--border-bright); border-radius: 999px;
-    font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 500;
-    cursor: pointer; text-decoration: none;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.2s ease, border-color 0.2s ease;
-  }
-  .btn-secondary:hover {
-    transform: scale(0.955); background: #1a1a22;
-    border-color: #4a4a58;
-  }
-
-  /* ==================== HERO STATS ==================== */
-  .hero-stats {
-    display: flex; gap: 44px; margin-top: 56px;
-    flex-wrap: wrap; justify-content: center;
-  }
-  .stat-item { text-align: center; }
-  .stat-num {
-    font-size: 34px; font-weight: 700;
-    font-family: 'JetBrains Mono', monospace;
-    background: linear-gradient(110deg, #ededef 0%, #8a8a96 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    line-height: 1;
-  }
-  .stat-label {
-    font-size: 11.5px; color: var(--text-dim);
-    font-family: 'JetBrains Mono', monospace;
-    letter-spacing: 0.08em; margin-top: 8px;
-    text-transform: uppercase;
-  }
-
-  /* ==================== РАЗДЕЛИТЕЛЬ ==================== */
-  .divider {
-    max-width: 1180px; margin: 0 auto; padding: 0 24px;
-    display: flex; align-items: center; gap: 18px;
-  }
-  .divider-line {
-    flex: 1; height: 1px;
-    background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
-  }
-  .divider-star { color: var(--text-dim); font-size: 13px; user-select: none; }
-
-  /* ==================== СЕКЦИИ ==================== */
-  .section {
-    max-width: 1180px; margin: 0 auto;
-    padding: 76px 24px 90px;
-  }
-  .section-head { margin-bottom: 44px; }
-  .section-index {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px; color: var(--text-dim);
-    letter-spacing: 0.08em; display: block; margin-bottom: 8px;
-  }
-  .section-title {
-    font-size: 28px; font-weight: 600;
-    letter-spacing: -0.02em; color: var(--text-main);
-  }
-
-  /* ==================== LOADSTRING ==================== */
-  .loadstring-box {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 18px; overflow: hidden;
-    transition: border-color 0.25s ease;
-  }
-  .loadstring-box:hover { border-color: var(--border-bright); }
-
-  .loadstring-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 18px; background: rgba(15,15,19,0.92);
-    border-bottom: 1px solid var(--border);
-    gap: 12px; flex-wrap: wrap;
-  }
-  .panel-dots { display: flex; align-items: center; gap: 6px; }
-  .panel-dot { width: 8px; height: 8px; border-radius: 50%; background: #272730; }
-  .panel-label {
-    margin-left: 6px; color: var(--text-muted);
-    font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
-  }
-
-  .copy-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 14px;
-    background: rgba(16,16,20,0.9);
-    border: 1px solid var(--border-bright);
-    border-radius: 999px;
-    color: var(--text-main);
-    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .copy-btn:hover { background: #1c1c24; transform: scale(0.96); }
-  .copy-btn:active { transform: scale(0.93); }
-  .copy-btn.copied {
-    background: #ededef; color: #070708; border-color: #ededef;
-  }
-
-  .loadstring-code {
-    padding: 26px 22px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13.5px; line-height: 1.7;
-    color: #d4d4dc;
-    white-space: pre-wrap; word-break: break-all;
-    overflow-x: auto;
-  }
-  .loadstring-code .str { color: #8a8a96; }
-
-  .loadstring-footer {
-    padding: 12px 22px; border-top: 1px solid var(--border);
-    background: rgba(9,9,12,0.8);
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 12px; flex-wrap: wrap;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px; color: var(--text-dim);
-  }
-  .dot-live {
-    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-    background: #7fff7f; margin-right: 6px;
-    box-shadow: 0 0 8px rgba(127,255,127,0.6);
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-  /* ==================== ВКЛАДКИ ФУНКЦИОНАЛА ==================== */
-  .tabs-nav {
-    display: flex; gap: 8px; margin-bottom: 32px;
-    flex-wrap: wrap;
-  }
-  .tab-btn {
-    padding: 10px 20px;
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--text-muted);
-    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500;
-    cursor: pointer;
-    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    display: inline-flex; align-items: center; gap: 8px;
-  }
-  .tab-btn:hover {
-    color: var(--text-main); background: #111116;
-    border-color: var(--border-bright);
-  }
-  .tab-btn.active {
-    background: #ededef; color: #070708; border-color: #ededef;
-  }
-  .tab-count {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px; padding: 2px 7px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 999px;
-  }
-  .tab-btn.active .tab-count {
-    background: rgba(7,7,8,0.14); color: #070708;
-  }
-
-  .tab-panel { display: none; animation: fadeIn 0.35s ease; }
-  .tab-panel.active { display: block; }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .settings-group { margin-bottom: 36px; }
-  .settings-group:last-child { margin-bottom: 0; }
-  .group-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px; color: var(--text-dim);
-    letter-spacing: 0.12em; text-transform: uppercase;
-    margin-bottom: 14px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .group-title::before {
-    content: ''; width: 4px; height: 4px;
-    background: #8a8a96; border-radius: 50%;
-    box-shadow: 0 0 6px rgba(138,138,150,0.5);
-  }
-
-  .settings-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 8px;
-  }
-
-  .setting-chip {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px;
-    padding: 10px 14px;
-    background: #0a0a0d;
-    border: 1px solid #1a1a20;
-    border-radius: 10px;
-    font-size: 13px;
-    transition: all 0.2s ease;
-  }
-  .setting-chip:hover {
-    border-color: #2a2a32;
-    background: #101014;
-  }
-  .setting-name {
-    color: #c0c0cc; line-height: 1.35;
-    font-size: 12.5px;
-  }
-  .setting-value {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px; color: var(--text-main);
-    flex-shrink: 0;
-    padding: 2px 8px;
-    background: rgba(255,255,255,0.05);
-    border-radius: 6px;
-  }
-  .setting-value.dim { color: var(--text-dim); font-style: italic; }
-
-  /* Toggle switch */
-  .switch {
-    width: 34px; height: 18px;
-    background: #1a1a20;
-    border: 1px solid #2a2a32;
-    border-radius: 999px;
-    position: relative; flex-shrink: 0;
-    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .switch::after {
-    content: '';
-    position: absolute;
-    top: 50%; left: 3px;
-    width: 11px; height: 11px;
-    background: #555560; border-radius: 50%;
-    transform: translateY(-50%);
-    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .switch.on {
-    background: #ededef; border-color: #ededef;
-  }
-  .switch.on::after {
-    left: calc(100% - 14px);
-    background: #070708;
-    box-shadow: 0 0 6px rgba(7,7,8,0.4);
-  }
-
-  /* Key badge */
-  .key-badge {
-    padding: 3px 9px;
-    background: #14141a;
-    border: 1px solid #2a2a32;
-    border-radius: 5px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px; font-weight: 600;
-    color: var(--text-main);
-    box-shadow: 0 2px 0 #050508;
-    flex-shrink: 0;
-    min-width: 24px; text-align: center;
-  }
-
-  /* ==================== ШАГИ УСТАНОВКИ ==================== */
-  .steps-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-  @media (max-width: 900px) { .steps-grid { grid-template-columns: 1fr; } }
-
-  .step-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 32px 28px;
-    position: relative;
-    transition: all 0.25s ease;
-  }
-  .step-card:hover {
-    border-color: var(--border-bright);
-    background: var(--surface-hover);
-    transform: translateY(-2px);
-  }
-  .step-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px; color: var(--text-dim);
-    letter-spacing: 0.1em; margin-bottom: 16px;
-  }
-  .step-title {
-    font-size: 20px; font-weight: 600;
-    color: var(--text-main); margin-bottom: 10px;
-    letter-spacing: -0.01em;
-  }
-  .step-desc {
-    font-size: 14.5px; line-height: 1.65;
-    color: var(--text-muted);
-  }
-
-  /* ==================== КОНТАКТЫ ==================== */
-  .contacts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-  }
-  .contact-card {
-    display: flex; align-items: center; gap: 16px;
-    padding: 22px 24px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    text-decoration: none;
-    color: var(--text-main);
-    transition: all 0.25s ease;
-    position: relative;
-  }
-  .contact-card:hover {
-    border-color: var(--border-bright);
-    background: var(--surface-hover);
-    transform: translateY(-2px);
-  }
-  .contact-card-nolink { cursor: default; }
-  .contact-card-nolink:hover { transform: none; }
-  .contact-icon {
-    width: 46px; height: 46px;
-    border-radius: 12px;
-    background: #14141a;
-    border: 1px solid var(--border-bright);
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px; font-weight: 600;
-    color: var(--text-main);
-    flex-shrink: 0;
-  }
-  .contact-body { flex: 1; min-width: 0; }
-  .contact-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px; color: var(--text-dim);
-    letter-spacing: 0.08em; margin-bottom: 4px;
-    text-transform: uppercase;
-  }
-  .contact-value {
-    font-size: 15px; font-weight: 600;
-    color: var(--text-main);
-    font-family: 'JetBrains Mono', monospace;
-  }
-  .contact-arrow {
-    color: var(--text-dim); font-size: 18px;
-    transition: transform 0.25s, color 0.25s;
-    flex-shrink: 0;
-  }
-  .contact-card:hover .contact-arrow {
-    color: var(--text-main);
-    transform: translateX(4px);
-  }
-
-  /* ==================== FOOTER ==================== */
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 32px 24px;
-    text-align: center; color: var(--text-dim);
-    font-size: 13px;
-    display: flex; flex-direction: column; gap: 10px; align-items: center;
-  }
-  footer a {
-    color: var(--text-muted); text-decoration: none;
-    transition: color 0.2s;
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 13px;
-  }
-  footer a:hover { color: var(--text-main); }
-
-  /* ==================== TOAST ==================== */
-  .toast {
-    position: fixed; bottom: 32px; left: 50%;
-    transform: translateX(-50%) translateY(120px);
-    background: #ededef; color: #070708;
-    padding: 12px 26px; border-radius: 999px;
-    font-size: 13px; font-weight: 600;
-    opacity: 0;
-    transition: opacity 0.3s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    z-index: 999;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* ============= RESPONSIVE ============= */
+@media (max-width: 900px) {
+  .win-body, .feat-grid, .steps-grid, .faq-wrap, .faq-grid, footer { grid-template-columns: 1fr; }
+  .nav-links, .bg-hud-layer, .grid-ruler-top { display: none; }
+  .win-content { height: auto; max-height: 500px; }
+  .header-actions .pill-btn:not(.white) { display: none; }
+}
 </style>
 </head>
-<body>
+<body data-theme="bloody">
 
-  <!-- ПРЕЛОАДЕР -->
-  <div id="preloader">
-    <div class="loader-capsule">
-      <div class="matrix-grid" id="matrix-grid"></div>
-      <span class="loader-text">GID // Loading</span>
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="loader-capsule">
+    <div class="dot-matrix" id="dotMatrix"></div>
+    <div class="loader-text">GID // Loading</div>
+  </div>
+</div>
+
+<!-- BG LAYER -->
+<canvas id="space-canvas"></canvas>
+<div class="grid-ruler-top">
+  <span>GID v4.17 · IN-GAME LUA API</span>
+  <span>GOD_IN_DEADS // INTERACTIVE OVERLAY</span>
+  <span id="cursorCoord">X 0 · Y 0</span>
+</div>
+
+<!-- HUD FLOATS -->
+<div class="bg-hud-layer" id="hudLayer">
+  <div class="hud-float" style="top: 115px; left: 26px;" data-drag>
+    <div class="hud-title"><span>gid · Watermark</span><span class="hud-dot"></span></div>
+    <div class="hud-row"><span>v4.17</span><span class="hud-val" id="fpsVal">240 FPS</span></div>
+    <div class="hud-row"><span>Ping</span><span class="hud-val" id="pingVal">14 MS</span></div>
+  </div>
+
+  <div class="hud-float" style="top: 235px; left: 34px;" data-drag>
+    <div class="hud-title"><span>Resolver</span><span class="hud-dot"></span></div>
+    <div class="hud-row"><span>Mode</span><span class="hud-val">Exploit-Phase</span></div>
+    <div class="hud-row"><span>Hit rate</span><span class="hud-val">94.2%</span></div>
+    <div class="hud-row"><span>Missed</span><span>0 / 17</span></div>
+  </div>
+
+  <div class="hud-float" style="bottom: 130px; left: 32px;" data-drag>
+    <div class="hud-title"><span>Keybinds</span><span class="hud-dot"></span></div>
+    <div class="hud-row"><span>Min dmg override</span><span class="hud-val">[E]</span></div>
+    <div class="hud-row"><span>Force baim</span><span>[B]</span></div>
+    <div class="hud-row"><span>Force safe point</span><span>[N]</span></div>
+    <div class="hud-row"><span>Boost</span><span>[V]</span></div>
+  </div>
+
+  <div class="hud-float" style="top: 120px; right: 28px;" data-drag>
+    <div class="hud-title"><span>AntiAim</span><span class="hud-dot"></span></div>
+    <div class="hud-row"><span>Side</span><span class="hud-val">Adaptive</span></div>
+    <div class="hud-row"><span>Flip in</span><span class="hud-val">3t</span></div>
+    <div class="hud-row"><span>Desync</span><span>86°</span></div>
+  </div>
+
+  <div class="hud-float" style="top: 275px; right: 36px;" data-drag>
+    <div class="hud-title"><span>Rage</span><span class="hud-dot"></span></div>
+    <div class="hud-row"><span>Min dmg</span><span class="hud-val">100 HP</span></div>
+    <div class="hud-row"><span>Hitchance</span><span class="hud-val">45%</span></div>
+    <div class="hud-row"><span>Target</span><span>Highest dmg</span></div>
+  </div>
+
+  <div class="hud-float" style="bottom: 110px; right: 34px;" data-drag>
+    <div class="hud-title"><span>Cloud Configs</span><span class="hud-dot"></span></div>
+    <div class="hud-row"><span>Worker</span><span class="hud-val">ONLINE</span></div>
+    <div class="hud-row"><span>Synced</span><span>4 / 4</span></div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <a href="#" class="brand">
+    <span class="brand-star">✧</span>
+    <span>God In Deads</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#modules">Функционал</a>
+    <a href="#features">Возможности</a>
+    <a href="#install">Установка</a>
+    <a href="#faq">Помощь</a>
+  </nav>
+  <div class="header-actions">
+    <button class="pill-btn" id="themeBtn">Тема: Bloody</button>
+    <button class="pill-btn" id="sfxBtn">SFX: ON</button>
+    <a href="https://t.me/gidlua" target="_blank" class="pill-btn white">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.832.943z"/>
+      </svg>
+      <span>Telegram</span>
+    </a>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge"><span>●</span> IN-GAME LUA API · PLACE-READY · gid v4.17</div>
+    <h1>God <em>In Deads</em><br>скрипт для place'а</h1>
+    <p>
+      Ты в place'е, где у всех уже вшиты базовые читы. <b style="color:var(--text)">GID</b> расширяет эту базу через встроенный Lua API: rage, anti-aim, resolver и cloud-конфиги. Одна строка — и весь стек у тебя под рукой.
+    </p>
+    <div class="hero-cta">
+      <button class="btn-lg" onclick="copyLoadstring()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>Копировать loadstring</span>
+      </button>
+      <a href="#modules" class="btn-lg ghost">Изучить модули ↓</a>
     </div>
-  </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">114</div><div class="stat-label">настроек</div></div>
+      <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">модуля</div></div>
+      <div class="stat-item"><div class="stat-num">1</div><div class="stat-label">строка запуска</div></div>
+      <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">auto-update</div></div>
+    </div>
+  </section>
 
-  <!-- WELCOME OVERLAY -->
-  <div id="welcome-overlay">
-    <div class="welcome-text">God In Deads</div>
-  </div>
+  <!-- LOADSTRING -->
+  <section style="padding-top: 24px;">
+    <div class="sec-kicker">01 · ЗАПУСК</div>
+    <h2 class="sec-title">Скопируй строку</h2>
+    <p class="sec-sub">Вставь в консоль place'а — GID подтянет актуальную версию с GitHub и запустится сам.</p>
 
-  <!-- ОСНОВНОЙ КОНТЕНТ -->
-  <div id="main" class="page-view">
-
-    <header class="navbar">
-      <div class="nav-inner">
-        <a href="#" class="brand">
-          <div class="brand-icon">✦</div>
-          <span>GID</span>
-        </a>
-        <nav class="nav-links">
-          <a href="#features" class="nav-link">Функционал</a>
-          <a href="#install" class="nav-link">Установка</a>
-          <a href="#contacts" class="nav-link">Контакты</a>
-          <a href="https://t.me/gidlua" target="_blank" class="nav-link nav-link-tg">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.832.943z"/>
-            </svg>
-            <span>Telegram</span>
-          </a>
-        </nav>
+    <div class="loadstring-wrap">
+      <div class="ls-topbar">
+        <div class="win-dots"><i></i><i></i><i></i></div>
+        <div class="win-title">LOADSTRING // GID v4.17</div>
+        <button class="pill-btn white" id="copyBtnMain" onclick="copyLoadstring()">Копировать</button>
       </div>
-    </header>
+      <pre class="ls-code"><code>loadstring(game:HttpGet(<span class="str">"</span>https://raw.githubusercontent.com/kepo4ka-variable/omg/refs/heads/main/penis.lua<span class="str">"</span>))()</code></pre>
+      <div class="ls-foot">
+        <span><span class="dot-live"></span>Актуальная версия с GitHub · авто-обновление</span>
+        <span>Требуется встроенный Lua API place'а</span>
+      </div>
+    </div>
+  </section>
 
-    <main>
+  <!-- MODULES (114 settings) -->
+  <section id="modules">
+    <div class="sec-kicker">02 · ФУНКЦИОНАЛ</div>
+    <h2 class="sec-title">Все модули gid v4.17</h2>
+    <p class="sec-sub">114 настроек в 4 модулях. Кликай по вкладкам слева — справа открывается полный набор тумблеров, слайдеров и биндов.</p>
 
-      <!-- HERO -->
-      <section class="hero">
-        <svg class="hero-ambient" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="200" cy="200" r="185" stroke="#ededef" stroke-opacity="0.06" stroke-width="1"/>
-          <circle cx="200" cy="200" r="145" stroke="#ededef" stroke-opacity="0.08" stroke-width="1" stroke-dasharray="4 6"/>
-          <circle cx="200" cy="200" r="105" stroke="#ededef" stroke-opacity="0.06" stroke-width="1"/>
-          <path d="M200 175L204.5 195.5L225 200L204.5 204.5L200 225L195.5 204.5L175 200L195.5 195.5Z" fill="#ededef" fill-opacity="0.12"/>
-        </svg>
-
-        <div class="hero-badge">
-          <span>✦</span>
-          <span>GOD IN DEADS · ROBLOX · LUA</span>
+    <div class="client-window-wrap">
+      <div class="client-window">
+        <div class="win-topbar">
+          <div class="win-dots"><i></i><i></i><i></i></div>
+          <div class="win-title">GOD_IN_DEADS // gid v4.17 · <span style="color:var(--accent)">IN-GAME</span></div>
+          <div class="win-title">LUA API · <span style="color:#4ade80">READY</span></div>
         </div>
-
-        <h1 class="hero-title">God In Deads</h1>
-
-        <p class="hero-subtitle">
-          Флагманский Lua-скрипт с полным стеком: Rage, AntiAim, Resolver и Cloud-конфигами. Одна строка запуска — и вся мощь gid у тебя под рукой.
-        </p>
-
-        <div class="hero-actions">
-          <button class="btn-primary" onclick="copyLoadstring()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span>Копировать loadstring</span>
-          </button>
-          <a href="https://t.me/gidlua" target="_blank" class="btn-secondary">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.832.943z"/>
-            </svg>
-            <span>Telegram канал</span>
-          </a>
+        <div class="win-body">
+          <aside class="win-sidebar">
+            <div class="side-group-label">Modules</div>
+            <button class="side-item active" data-mod="rage"><span>Rage</span><span class="cnt">45</span></button>
+            <button class="side-item" data-mod="antiaim"><span>AntiAim</span><span class="cnt">37</span></button>
+            <button class="side-item" data-mod="resolver"><span>Resolver</span><span class="cnt">17</span></button>
+            <button class="side-item" data-mod="misc"><span>Misc</span><span class="cnt">15</span></button>
+          </aside>
+          <div class="win-content" id="modContent"></div>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="hero-stats">
-          <div class="stat-item">
-            <div class="stat-num">114</div>
-            <div class="stat-label">настроек</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num">4</div>
-            <div class="stat-label">модуля</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num">1</div>
-            <div class="stat-label">строка запуска</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num">24/7</div>
-            <div class="stat-label">автообновления</div>
-          </div>
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="sec-kicker">03 · ВОЗМОЖНОСТИ</div>
+    <h2 class="sec-title">Что внутри</h2>
+    <p class="sec-sub">Полный стек расширений поверх встроенного Lua API place'а — без лишних зависимостей и с автообновлениями.</p>
+
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-preview">
+          <div class="hud-row"><span>Target selection</span><span class="hud-val">Highest damage</span></div>
+          <div class="hud-row"><span>Multipoint</span><span>90%</span></div>
+          <div class="hud-row"><span>Min damage</span><span class="hud-val">100 HP</span></div>
+          <div class="hud-row"><span>Hitchance</span><span>45%</span></div>
         </div>
-      </section>
-
-      <div class="divider">
-        <div class="divider-line"></div>
-        <span class="divider-star">✦</span>
-        <div class="divider-line"></div>
+        <div class="feat-num">01</div>
+        <h3>Ragebot</h3>
+        <p>45 настроек: хитбоксы, multipoint, baim-логика по HP, wallbang-дамаг, auto-tune hitchance и per-weapon конфиги для Sniper / Pistol / Other.</p>
       </div>
 
-      <!-- LOADSTRING -->
-      <section class="section reveal">
-        <div class="section-head">
-          <span class="section-index">01 / ЗАПУСК</span>
-          <h2 class="section-title">Скопируй и запусти</h2>
+      <div class="feat-card">
+        <div class="feat-preview">
+          <div class="hud-row"><span>Pitch</span><span class="hud-val">Down</span></div>
+          <div class="hud-row"><span>Yaw modifier</span><span>Random Jitter</span></div>
+          <div class="hud-row"><span>Desync side</span><span class="hud-val">Adaptive</span></div>
+          <div class="hud-row"><span>Fake lag</span><span>8t</span></div>
         </div>
+        <div class="feat-num">02</div>
+        <h3>AntiAim</h3>
+        <p>37 настроек: pitch/yaw-моды, desync per-state (stand/move/air/crouch), fake lag с адаптивным choke, anti-brute, defensive flick и extended angles.</p>
+      </div>
 
-        <div class="loadstring-box">
-          <div class="loadstring-header">
-            <div class="panel-dots">
-              <span class="panel-dot"></span>
-              <span class="panel-dot"></span>
-              <span class="panel-dot"></span>
-              <span class="panel-label">loadstring.lua</span>
-            </div>
-            <button class="copy-btn" id="copy-btn-main" onclick="copyLoadstring()">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              <span>Копировать</span>
-            </button>
-          </div>
-
-          <pre class="loadstring-code"><code>loadstring(game:HttpGet(<span class="str">"</span>https://raw.githubusercontent.com/kepo4ka-variable/omg/refs/heads/main/penis.lua<span class="str">"</span>))()</code></pre>
-
-          <div class="loadstring-footer">
-            <span><span class="dot-live"></span>Актуальная версия с GitHub</span>
-            <span> </span>
-          </div>
+      <div class="feat-card">
+        <div class="feat-preview">
+          <div class="hud-row"><span>Mode</span><span class="hud-val">Exploit-Phase</span></div>
+          <div class="hud-row"><span>Detect jitter</span><span class="hud-val">ON</span></div>
+          <div class="hud-row"><span>Lock after hit</span><span>6s</span></div>
+          <div class="hud-row"><span>Lagcomp backtrack</span><span class="hud-val">ON</span></div>
         </div>
-      </section>
+        <div class="feat-num">03</div>
+        <h3>Resolver</h3>
+        <p>17 настроек: 9 режимов резолвера, phase-shift, desync-poke, LBY snap, backtrack exploit и обучение на попаданиях/промахах.</p>
+      </div>
 
-      <!-- ФУНКЦИОНАЛ -->
-      <section class="section reveal" id="features">
-        <div class="section-head">
-          <span class="section-index">02 / ФУНКЦИОНАЛ</span>
-          <h2 class="section-title">Все модули gid v4.17</h2>
+      <div class="feat-card">
+        <div class="feat-preview">
+          <div class="hud-row"><span>Clantag</span><span class="hud-val">gid.lua</span></div>
+          <div class="hud-row"><span>Hitsound</span><span>skeet</span></div>
+          <div class="hud-row"><span>Cloud configs</span><span class="hud-val">Banin Menu</span></div>
+          <div class="hud-row"><span>Worker</span><span>ONLINE</span></div>
         </div>
+        <div class="feat-num">04</div>
+        <h3>Misc</h3>
+        <p>15 настроек: clantag (static/marquee/typewriter), hitsound/killsound, custom GID2-кодировка конфигов и Cloud-синхронизация через Banin Menu.</p>
+      </div>
+    </div>
+  </section>
 
-        <div class="tabs-nav" id="tabs-nav"></div>
-        <div id="tabs-content"></div>
-      </section>
+  <!-- INSTALL -->
+  <section id="install">
+    <div class="sec-kicker">04 · УСТАНОВКА</div>
+    <h2 class="sec-title">Три шага</h2>
+    <p class="sec-sub">Никаких executor'ов. Всё работает внутри place'а через встроенный Lua API.</p>
 
-      <!-- УСТАНОВКА -->
-      <section class="section reveal" id="install">
-        <div class="section-head">
-          <span class="section-index">03 / УСТАНОВКА</span>
-          <h2 class="section-title">Три шага до запуска</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">ШАГ 01</div>
+        <h3 class="step-title">Скопируй</h3>
+        <p class="step-desc">Нажми «Копировать loadstring» выше — строка окажется в буфере обмена.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">ШАГ 02</div>
+        <h3 class="step-title">Вставь в консоль</h3>
+        <p class="step-desc">Зайди в place, открой встроенный Lua API / консоль и вставь скопированную строку.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">ШАГ 03</div>
+        <h3 class="step-title">Запусти</h3>
+        <p class="step-desc">Нажми Execute — GID загрузится с GitHub, повесит on_tick и запустит все активные модули.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ + CONTACTS -->
+  <section id="faq">
+    <div class="sec-kicker">05 · ПОМОЩЬ</div>
+    <h2 class="sec-title">Частые вопросы</h2>
+    <p class="sec-sub">Всё, что нужно знать перед запуском. Не нашёл ответ — напиши нам.</p>
+
+    <div class="faq-wrap">
+      <div class="support-stack">
+        <div class="sup-card">
+          <h4>Telegram канал</h4>
+          <p>Апдейты, релизы и анонсы новых фич GID.</p>
+          <a href="https://t.me/gidlua" target="_blank" class="sup-link">Открыть @gidlua →</a>
         </div>
-
-        <div class="steps-grid">
-          <div class="step-card">
-            <div class="step-num">ШАГ 01</div>
-            <h3 class="step-title">Скопируй</h3>
-            <p class="step-desc">Нажми кнопку «Копировать loadstring» выше — строка окажется в буфере обмена.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">ШАГ 02</div>
-            <h3 class="step-title">Вставь</h3>
-            <p class="step-desc">Запусти Roblox, открой executor и вставь скопированную строку в поле ввода.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">ШАГ 03</div>
-            <h3 class="step-title">Запусти</h3>
-            <p class="step-desc">Нажми Execute — скрипт загрузится с GitHub и запустится автоматически.</p>
-          </div>
+        <div class="sup-card">
+          <h4>Связь с владельцем</h4>
+          <p>Личка для багрепортов, вопросов и предложений.</p>
+          <a href="https://t.me/k3po4k1" target="_blank" class="sup-link">Открыть @k3po4k1 →</a>
         </div>
-      </section>
-
-      <!-- КОНТАКТЫ -->
-      <section class="section reveal" id="contacts">
-        <div class="section-head">
-          <span class="section-index">04 / КОНТАКТЫ</span>
-          <h2 class="section-title">Где нас найти</h2>
+        <div class="sup-card">
+          <h4>Discord юзер</h4>
+          <p>Контакт для связи в Discord-сообществе.</p>
+          <a href="javascript:void(0)" class="sup-link" onclick="openModal('info', 'Discord юзер: <b>kupai1337</b>')">Показать: kupai1337 →</a>
         </div>
+      </div>
 
-        <div class="contacts-grid">
-          <a href="https://t.me/gidlua" target="_blank" class="contact-card">
-            <div class="contact-icon">TG</div>
-            <div class="contact-body">
-              <div class="contact-label">Telegram канал</div>
-              <div class="contact-value">@gidlua</div>
-            </div>
-            <span class="contact-arrow">→</span>
-          </a>
-
-          <a href="https://t.me/k3po4k1" target="_blank" class="contact-card">
-            <div class="contact-icon">T</div>
-            <div class="contact-body">
-              <div class="contact-label">Связь с владельцем</div>
-              <div class="contact-value">@k3po4k1</div>
-            </div>
-            <span class="contact-arrow">→</span>
-          </a>
-
-          <div class="contact-card contact-card-nolink">
-            <div class="contact-icon">DC</div>
-            <div class="contact-body">
-              <div class="contact-label">Discord юзер</div>
-              <div class="contact-value">kupai1337</div>
-            </div>
-          </div>
+      <div class="faq-grid">
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q"><div><span class="num">01</span>Что такое GID?</div><span>+</span></div>
+          <div class="faq-a">Это Lua-скрипт для place'а, где уже встроены базовые читы. GID расширяет функционал: rage, anti-aim, resolver и cloud-конфиги — через встроенный Lua API.</div>
         </div>
-      </section>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q"><div><span class="num">02</span>Нужен ли executor?</div><span>+</span></div>
+          <div class="faq-a">Нет. Всё работает внутри place'а через его собственный Lua API / консоль. Никаких сторонних executor'ов.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q"><div><span class="num">03</span>Как обновляется скрипт?</div><span>+</span></div>
+          <div class="faq-a">Автоматически. Loadstring тянет свежую версию с GitHub при каждом запуске — переустанавливать ничего не нужно.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q"><div><span class="num">04</span>Где хранятся конфиги?</div><span>+</span></div>
+          <div class="faq-a">Локально — в базе place'а (gid_cfg_v34). В облаке — через Cloud Configs (Banin Menu) и worker cfg.kupai4849.workers.dev.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q"><div><span class="num">05</span>Как импортировать конфиг?</div><span>+</span></div>
+          <div class="faq-a">Через поле Share Code в Misc → Config. Поддерживаются форматы GID2:, GIDCFG1: и обычный JSON — вставляешь и жмёшь Import.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q"><div><span class="num">06</span>Что делает Anti-Brute?</div><span>+</span></div>
+          <div class="faq-a">Resovler учится на твоих промахах: запоминает битые углы (bad_time = 3s), временно банит их и подбирает следующий угол из набора кандидатов.</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    </main>
+</main>
 
-    <footer>
-      <div>God In Deads (gid) · v4.17 · Сделано с ✦</div>
-      <a href="https://t.me/gidlua" target="_blank">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.832.943z"/>
-        </svg>
-        <span>Telegram</span>
-      </a>
-    </footer>
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="brand" style="margin-bottom:10px;">
+      <span class="brand-star">✧</span><span>God In Deads</span>
+      <span class="status-pill"><span class="dot-live" style="margin-right:0"></span>Online</span>
+    </div>
+    <p style="color:var(--muted); font-size:12px; max-width:300px;">
+      Lua-скрипт для place'а с встроенным API. 114 настроек, 4 модуля, cloud-конфиги и автообновления через GitHub.
+    </p>
   </div>
+  <div class="f-col">
+    <h5>Продукт</h5>
+    <a href="#modules">Функционал</a>
+    <a href="#features">Возможности</a>
+    <a href="#install">Установка</a>
+  </div>
+  <div class="f-col">
+    <h5>Соцсети</h5>
+    <a href="https://t.me/gidlua" target="_blank">Telegram канал</a>
+    <a href="https://t.me/k3po4k1" target="_blank">Владелец</a>
+    <a href="javascript:void(0)" onclick="openModal('info', 'Discord: <b>kupai1337</b>')">Discord</a>
+  </div>
+  <div class="f-col">
+    <h5>Версия</h5>
+    <a href="javascript:void(0)">gid v4.17</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://raw.githubusercontent.com/kepo4ka-variable/omg/refs/heads/main/penis.lua" target="_blank">Исходник</a>
+  </div>
+</footer>
 
-  <!-- TOAST -->
-  <div id="toast" class="toast">Скопировано</div>
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <strong id="modalTitle">Уведомление</strong>
+      <button class="pill-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody" style="font-size:13px; color:var(--muted); line-height:1.6;"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Скопировано</div>
 
 <script>
-  /* ==================== ДАННЫЕ МОДУЛЕЙ ==================== */
-  const MODULE_DATA = {
-    rage: {
-      label: 'Rage',
-      groups: [
-        {
-          title: 'Ragebot',
-          items: [
-            { t: 'toggle', n: 'Enable ragebot', v: true },
-            { t: 'combo', n: 'Target selection', v: 'Highest damage' },
-            { t: 'toggle', n: 'Hitbox: head', v: true },
-            { t: 'toggle', n: 'Hitbox: chest', v: true },
-            { t: 'toggle', n: 'Hitbox: pelvis', v: true },
-            { t: 'toggle', n: 'Hitbox: legs', v: true },
-            { t: 'toggle', n: 'Hitbox: arms', v: false },
-            { t: 'toggle', n: 'Multipoint', v: true },
-            { t: 'slider', n: 'Multipoint scale', v: '90%' },
-            { t: 'toggle', n: 'Min dmg → enemy HP if lower', v: true },
-            { t: 'toggle', n: 'Baim when HP low', v: true },
-            { t: 'slider', n: 'Baim HP threshold', v: '40 HP' },
-            { t: 'toggle', n: 'Baim if body shot is lethal', v: true },
-            { t: 'toggle', n: 'Baim airborne enemies', v: true },
-            { t: 'toggle', n: 'Raise min dmg on wallbangs', v: true },
-            { t: 'slider', n: 'Wallbang min damage', v: '30 HP' },
-            { t: 'toggle', n: 'NoSpread server: hitchance 1%', v: true },
-            { t: 'toggle', n: 'Auto-tune hitchance', v: true },
-            { t: 'slider', n: 'Auto-tune max bonus', v: '14%' },
-            { t: 'toggle', n: 'Adaptive hitboxes per target', v: true },
-            { t: 'toggle', n: 'Prioritize lethal / low-HP targets', v: true }
-          ]
-        },
-        {
-          title: 'Weapon configs',
-          items: [
-            { t: 'slider', n: 'Sniper min damage', v: '100 HP' },
-            { t: 'slider', n: 'Sniper hitchance', v: '45%' },
-            { t: 'slider', n: 'Pistol min damage', v: '70 HP' },
-            { t: 'slider', n: 'Pistol hitchance', v: '40%' },
-            { t: 'slider', n: 'Other min damage', v: '70 HP' },
-            { t: 'slider', n: 'Other hitchance', v: '40%' }
-          ]
-        },
-        {
-          title: 'Overrides',
-          items: [
-            { t: 'key', n: 'Min damage override', v: 'E' },
-            { t: 'slider', n: 'Override min damage', v: '10 HP' },
-            { t: 'key', n: 'Force baim', v: 'B' },
-            { t: 'key', n: 'Force safe point', v: 'N' }
-          ]
-        },
-        {
-          title: 'Boost / Auto stop',
-          items: [
-            { t: 'key', n: 'Boost', v: 'V' },
-            { t: 'slider', n: 'Boost min damage', v: '10 HP' },
-            { t: 'slider', n: 'Boost hitchance', v: '20%' },
-            { t: 'combo', n: 'Boost hitboxes', v: 'Head + Body' },
-            { t: 'toggle', n: 'Flush DT on boost press', v: false },
-            { t: 'toggle', n: 'Auto stop', v: true },
-            { t: 'toggle', n: 'Crouch while stopping', v: false },
-            { t: 'combo', n: 'Stop style', v: 'Both' }
-          ]
-        },
-        {
-          title: 'Exploits',
-          items: [
-            { t: 'toggle', n: 'Break lag-comp on peek', v: true },
-            { t: 'slider', n: 'Min speed to teleport', v: '14' },
-            { t: 'slider', n: 'Teleport cooldown', v: '800 ms' },
-            { t: 'toggle', n: 'Manual DT second shot', v: false },
-            { t: 'slider', n: 'DT min hitchance', v: '60%' },
-            { t: 'slider', n: 'DT max speed', v: '6' }
-          ]
-        }
-      ]
-    },
-
-    antiaim: {
-      label: 'AntiAim',
-      groups: [
-        {
-          title: 'Angles',
-          items: [
-            { t: 'toggle', n: 'Enable anti-aim', v: true },
-            { t: 'combo', n: 'Pitch', v: 'Down' },
-            { t: 'slider', n: 'Base yaw', v: '180°' },
-            { t: 'combo', n: 'Yaw modifier', v: 'Random Jitter' },
-            { t: 'slider', n: 'Modifier amplitude', v: '28°' },
-            { t: 'slider', n: 'Modifier speed', v: '12' }
-          ]
-        },
-        {
-          title: 'Desync engine',
-          items: [
-            { t: 'toggle', n: 'Desync', v: true },
-            { t: 'combo', n: 'Side mode', v: 'Adaptive' },
-            { t: 'slider', n: 'Min limit', v: '48°' },
-            { t: 'slider', n: 'Flip interval min', v: '1t' },
-            { t: 'slider', n: 'Flip interval max', v: '5t' },
-            { t: 'slider', n: 'Slow-down when hidden', v: '6×' },
-            { t: 'slider', n: 'Jitter mode period', v: '8t' },
-            { t: 'toggle', n: 'Flip freestand side', v: false },
-            { t: 'toggle', n: 'Anti-brute (learn from hits)', v: true },
-            { t: 'slider', n: 'Remember hit angle', v: '3s' }
-          ]
-        },
-        {
-          title: 'Desync limit per state',
-          items: [
-            { t: 'slider', n: 'Standing', v: '86°' },
-            { t: 'slider', n: 'Moving', v: '80°' },
-            { t: 'slider', n: 'Airborne', v: '86°' },
-            { t: 'slider', n: 'Crouching', v: '86°' }
-          ]
-        },
-        {
-          title: 'Fake lag',
-          items: [
-            { t: 'toggle', n: 'Fake lag', v: true },
-            { t: 'combo', n: 'Mode', v: 'Adaptive' },
-            { t: 'slider', n: 'Max choke', v: '8t' },
-            { t: 'slider', n: 'Min choke', v: '2t' },
-            { t: 'slider', n: 'Choke standing', v: '4t' },
-            { t: 'slider', n: 'Choke moving', v: '8t' },
-            { t: 'slider', n: 'Choke airborne', v: '10t' },
-            { t: 'slider', n: 'Choke crouching', v: '6t' },
-            { t: 'slider', n: 'Variability', v: '20%' }
-          ]
-        },
-        {
-          title: 'Defensive / Extra',
-          items: [
-            { t: 'toggle', n: 'Defensive flick', v: false },
-            { t: 'toggle', n: 'Auto defensive (burns DT)', v: false },
-            { t: 'slider', n: 'Auto defensive cooldown', v: '2s' },
-            { t: 'toggle', n: 'Extended angles', v: false },
-            { t: 'combo', n: 'Extended mode', v: 'Flip with side' },
-            { t: 'slider', n: 'Extended amount', v: '40%' }
-          ]
-        },
-        {
-          title: 'Utility keys',
-          items: [
-            { t: 'key', n: 'Invert cycle (90/180/−90/180)', v: 'F' },
-            { t: 'key', n: 'Flush / teleport', v: 'G' }
-          ]
-        }
-      ]
-    },
-
-    resolver: {
-      label: 'Resolver',
-      groups: [
-        {
-          title: 'Resolver',
-          items: [
-            { t: 'toggle', n: 'Enable resolver', v: true },
-            { t: 'combo', n: 'Mode', v: 'Exploit-Phase' },
-            { t: 'toggle', n: 'Detect jitter', v: true },
-            { t: 'toggle', n: 'Lock angle after hit', v: true },
-            { t: 'slider', n: 'Lock time', v: '6s' },
-            { t: 'slider', n: 'Ban missed angle', v: '4s' },
-            { t: 'slider', n: 'Baim after misses', v: '2' },
-            { t: 'toggle', n: 'Safe point on jitter targets', v: true },
-            { t: 'toggle', n: 'Strict hurt confirmation', v: false },
-            { t: 'toggle', n: 'Native-first (fallback before miss)', v: false },
-            { t: 'toggle', n: 'Predict periodic jitter flips', v: true },
-            { t: 'toggle', n: 'Learn angles from hits/misses', v: true }
-          ]
-        },
-        {
-          title: 'Resolver Exploit',
-          items: [
-            { t: 'toggle', n: 'Enable resolver exploit', v: true },
-            { t: 'slider', n: 'RTT phase lead ticks', v: '6t' },
-            { t: 'toggle', n: 'Desync-window side inversion', v: true },
-            { t: 'toggle', n: 'LBY/desync delta snap', v: true },
-            { t: 'toggle', n: 'Lagcomp backtrack exploit', v: true }
-          ]
-        }
-      ]
-    },
-
-    misc: {
-      label: 'Misc',
-      groups: [
-        {
-          title: 'Clantag / Chat',
-          items: [
-            { t: 'toggle', n: 'Clantag', v: true },
-            { t: 'text', n: 'Clantag text', v: 'gid.lua' },
-            { t: 'combo', n: 'Clantag mode', v: 'Typewriter' },
-            { t: 'slider', n: 'Step', v: '300 ms' },
-            { t: 'toggle', n: 'Kill say', v: false }
-          ]
-        },
-        {
-          title: 'Sounds',
-          items: [
-            { t: 'toggle', n: 'Custom hitsound', v: true },
-            { t: 'combo', n: 'Hitsound', v: 'skeet' },
-            { t: 'slider', n: 'Hitsound volume', v: '100%' },
-            { t: 'slider', n: 'Hitsound pitch', v: '100%' },
-            { t: 'toggle', n: 'Custom killsound', v: false },
-            { t: 'combo', n: 'Killsound', v: 'neverlose' }
-          ]
-        },
-        {
-          title: 'Cloud Configs (Banin Menu)',
-          items: [
-            { t: 'text', n: 'Share code', v: '(пусто)' },
-            { t: 'text', n: 'Config name', v: '(пусто)' },
-            { t: 'text', n: 'Config code', v: '(пусто)' },
-            { t: 'text', n: 'Worker URL', v: 'cfg.kupai4849.workers.dev' },
-            { t: 'combo', n: 'Operations', v: 'publish / load / update / delete / list' }
-          ]
-        }
-      ]
-    }
-  };
-
-  /* ==================== РЕНДЕР ВКЛАДОК ==================== */
-  function renderSettingItem(item) {
-    let right = '';
-    if (item.t === 'toggle') {
-      right = '<div class="switch ' + (item.v ? 'on' : '') + '"></div>';
-    } else if (item.t === 'slider' || item.t === 'combo') {
-      right = '<span class="setting-value">' + item.v + '</span>';
-    } else if (item.t === 'key') {
-      right = '<span class="key-badge">' + item.v + '</span>';
-    } else if (item.t === 'text') {
-      const dim = item.v === '(пусто)' ? ' dim' : '';
-      right = '<span class="setting-value' + dim + '">' + item.v + '</span>';
-    }
-    return '<div class="setting-chip">' +
-      '<span class="setting-name">' + item.n + '</span>' +
-      right +
-    '</div>';
+/* ==================== МОДУЛИ ==================== */
+const MODULE_DATA = {
+  rage: {
+    label: 'Rage',
+    groups: [
+      { title: 'Ragebot', items: [
+        { t: 'toggle', n: 'Enable ragebot', v: true },
+        { t: 'combo', n: 'Target selection', v: 'Highest damage' },
+        { t: 'toggle', n: 'Hitbox: head', v: true },
+        { t: 'toggle', n: 'Hitbox: chest', v: true },
+        { t: 'toggle', n: 'Hitbox: pelvis', v: true },
+        { t: 'toggle', n: 'Hitbox: legs', v: true },
+        { t: 'toggle', n: 'Hitbox: arms', v: false },
+        { t: 'toggle', n: 'Multipoint', v: true },
+        { t: 'slider', n: 'Multipoint scale', v: '90%' },
+        { t: 'toggle', n: 'Min dmg → enemy HP if lower', v: true },
+        { t: 'toggle', n: 'Baim when HP low', v: true },
+        { t: 'slider', n: 'Baim HP threshold', v: '40 HP' },
+        { t: 'toggle', n: 'Baim if body shot is lethal', v: true },
+        { t: 'toggle', n: 'Baim airborne enemies', v: true },
+        { t: 'toggle', n: 'Raise min dmg on wallbangs', v: true },
+        { t: 'slider', n: 'Wallbang min damage', v: '30 HP' },
+        { t: 'toggle', n: 'NoSpread server: hitchance 1%', v: true },
+        { t: 'toggle', n: 'Auto-tune hitchance', v: true },
+        { t: 'slider', n: 'Auto-tune max bonus', v: '14%' },
+        { t: 'toggle', n: 'Adaptive hitboxes per target', v: true },
+        { t: 'toggle', n: 'Prioritize lethal / low-HP targets', v: true }
+      ]},
+      { title: 'Weapon configs', items: [
+        { t: 'slider', n: 'Sniper min damage', v: '100 HP' },
+        { t: 'slider', n: 'Sniper hitchance', v: '45%' },
+        { t: 'slider', n: 'Pistol min damage', v: '70 HP' },
+        { t: 'slider', n: 'Pistol hitchance', v: '40%' },
+        { t: 'slider', n: 'Other min damage', v: '70 HP' },
+        { t: 'slider', n: 'Other hitchance', v: '40%' }
+      ]},
+      { title: 'Overrides', items: [
+        { t: 'key', n: 'Min damage override', v: 'E' },
+        { t: 'slider', n: 'Override min damage', v: '10 HP' },
+        { t: 'key', n: 'Force baim', v: 'B' },
+        { t: 'key', n: 'Force safe point', v: 'N' }
+      ]},
+      { title: 'Boost / Auto stop', items: [
+        { t: 'key', n: 'Boost', v: 'V' },
+        { t: 'slider', n: 'Boost min damage', v: '10 HP' },
+        { t: 'slider', n: 'Boost hitchance', v: '20%' },
+        { t: 'combo', n: 'Boost hitboxes', v: 'Head + Body' },
+        { t: 'toggle', n: 'Flush DT on boost press', v: false },
+        { t: 'toggle', n: 'Auto stop', v: true },
+        { t: 'toggle', n: 'Crouch while stopping', v: false },
+        { t: 'combo', n: 'Stop style', v: 'Both' }
+      ]},
+      { title: 'Exploits', items: [
+        { t: 'toggle', n: 'Break lag-comp on peek', v: true },
+        { t: 'slider', n: 'Min speed to teleport', v: '14' },
+        { t: 'slider', n: 'Teleport cooldown', v: '800 ms' },
+        { t: 'toggle', n: 'Manual DT second shot', v: false },
+        { t: 'slider', n: 'DT min hitchance', v: '60%' },
+        { t: 'slider', n: 'DT max speed', v: '6' }
+      ]}
+    ]
+  },
+  antiaim: {
+    label: 'AntiAim',
+    groups: [
+      { title: 'Angles', items: [
+        { t: 'toggle', n: 'Enable anti-aim', v: true },
+        { t: 'combo', n: 'Pitch', v: 'Down' },
+        { t: 'slider', n: 'Base yaw', v: '180°' },
+        { t: 'combo', n: 'Yaw modifier', v: 'Random Jitter' },
+        { t: 'slider', n: 'Modifier amplitude', v: '28°' },
+        { t: 'slider', n: 'Modifier speed', v: '12' }
+      ]},
+      { title: 'Desync engine', items: [
+        { t: 'toggle', n: 'Desync', v: true },
+        { t: 'combo', n: 'Side mode', v: 'Adaptive' },
+        { t: 'slider', n: 'Min limit', v: '48°' },
+        { t: 'slider', n: 'Flip interval min', v: '1t' },
+        { t: 'slider', n: 'Flip interval max', v: '5t' },
+        { t: 'slider', n: 'Slow-down when hidden', v: '6×' },
+        { t: 'slider', n: 'Jitter mode period', v: '8t' },
+        { t: 'toggle', n: 'Flip freestand side', v: false },
+        { t: 'toggle', n: 'Anti-brute (learn from hits)', v: true },
+        { t: 'slider', n: 'Remember hit angle', v: '3s' }
+      ]},
+      { title: 'Desync limit per state', items: [
+        { t: 'slider', n: 'Standing', v: '86°' },
+        { t: 'slider', n: 'Moving', v: '80°' },
+        { t: 'slider', n: 'Airborne', v: '86°' },
+        { t: 'slider', n: 'Crouching', v: '86°' }
+      ]},
+      { title: 'Fake lag', items: [
+        { t: 'toggle', n: 'Fake lag', v: true },
+        { t: 'combo', n: 'Mode', v: 'Adaptive' },
+        { t: 'slider', n: 'Max choke', v: '8t' },
+        { t: 'slider', n: 'Min choke', v: '2t' },
+        { t: 'slider', n: 'Choke standing', v: '4t' },
+        { t: 'slider', n: 'Choke moving', v: '8t' },
+        { t: 'slider', n: 'Choke airborne', v: '10t' },
+        { t: 'slider', n: 'Choke crouching', v: '6t' },
+        { t: 'slider', n: 'Variability', v: '20%' }
+      ]},
+      { title: 'Defensive / Extra', items: [
+        { t: 'toggle', n: 'Defensive flick', v: false },
+        { t: 'toggle', n: 'Auto defensive (burns DT)', v: false },
+        { t: 'slider', n: 'Auto defensive cooldown', v: '2s' },
+        { t: 'toggle', n: 'Extended angles', v: false },
+        { t: 'combo', n: 'Extended mode', v: 'Flip with side' },
+        { t: 'slider', n: 'Extended amount', v: '40%' }
+      ]},
+      { title: 'Utility keys', items: [
+        { t: 'key', n: 'Invert cycle (90/180/−90/180)', v: 'F' },
+        { t: 'key', n: 'Flush / teleport', v: 'G' }
+      ]}
+    ]
+  },
+  resolver: {
+    label: 'Resolver',
+    groups: [
+      { title: 'Resolver', items: [
+        { t: 'toggle', n: 'Enable resolver', v: true },
+        { t: 'combo', n: 'Mode', v: 'Exploit-Phase' },
+        { t: 'toggle', n: 'Detect jitter', v: true },
+        { t: 'toggle', n: 'Lock angle after hit', v: true },
+        { t: 'slider', n: 'Lock time', v: '6s' },
+        { t: 'slider', n: 'Ban missed angle', v: '4s' },
+        { t: 'slider', n: 'Baim after misses', v: '2' },
+        { t: 'toggle', n: 'Safe point on jitter targets', v: true },
+        { t: 'toggle', n: 'Strict hurt confirmation', v: false },
+        { t: 'toggle', n: 'Native-first (fallback before miss)', v: false },
+        { t: 'toggle', n: 'Predict periodic jitter flips', v: true },
+        { t: 'toggle', n: 'Learn angles from hits/misses', v: true }
+      ]},
+      { title: 'Resolver Exploit', items: [
+        { t: 'toggle', n: 'Enable resolver exploit', v: true },
+        { t: 'slider', n: 'RTT phase lead ticks', v: '6t' },
+        { t: 'toggle', n: 'Desync-window side inversion', v: true },
+        { t: 'toggle', n: 'LBY/desync delta snap', v: true },
+        { t: 'toggle', n: 'Lagcomp backtrack exploit', v: true }
+      ]}
+    ]
+  },
+  misc: {
+    label: 'Misc',
+    groups: [
+      { title: 'Clantag / Chat', items: [
+        { t: 'toggle', n: 'Clantag', v: true },
+        { t: 'text', n: 'Clantag text', v: 'gid.lua' },
+        { t: 'combo', n: 'Clantag mode', v: 'Typewriter' },
+        { t: 'slider', n: 'Step', v: '300 ms' },
+        { t: 'toggle', n: 'Kill say', v: false }
+      ]},
+      { title: 'Sounds', items: [
+        { t: 'toggle', n: 'Custom hitsound', v: true },
+        { t: 'combo', n: 'Hitsound', v: 'skeet' },
+        { t: 'slider', n: 'Hitsound volume', v: '100%' },
+        { t: 'slider', n: 'Hitsound pitch', v: '100%' },
+        { t: 'toggle', n: 'Custom killsound', v: false },
+        { t: 'combo', n: 'Killsound', v: 'neverlose' }
+      ]},
+      { title: 'Cloud Configs (Banin Menu)', items: [
+        { t: 'text', n: 'Share code', v: '(пусто)' },
+        { t: 'text', n: 'Config name', v: '(пусто)' },
+        { t: 'text', n: 'Config code', v: '(пусто)' },
+        { t: 'text', n: 'Worker URL', v: 'cfg.kupai4849.workers.dev' },
+        { t: 'combo', n: 'Operations', v: 'publish / load / update / delete / list' }
+      ]}
+    ]
   }
+};
 
-  function renderTabPanel(key) {
-    const mod = MODULE_DATA[key];
-    let html = '';
-    for (const g of mod.groups) {
-      html += '<div class="settings-group">';
-      html += '<h3 class="group-title">' + g.title + '</h3>';
-      html += '<div class="settings-grid">';
-      for (const item of g.items) {
-        html += renderSettingItem(item);
-      }
-      html += '</div></div>';
-    }
-    return html;
+/* ==================== РЕНДЕР НАСТРОЕК ==================== */
+function renderSettingItem(item) {
+  let right = '';
+  if (item.t === 'toggle') {
+    right = '<div class="switch ' + (item.v ? 'on' : '') + '"></div>';
+  } else if (item.t === 'slider' || item.t === 'combo') {
+    right = '<span class="setting-value">' + item.v + '</span>';
+  } else if (item.t === 'key') {
+    right = '<span class="key-badge">' + item.v + '</span>';
+  } else if (item.t === 'text') {
+    const dim = item.v === '(пусто)' ? ' dim' : '';
+    right = '<span class="setting-value' + dim + '">' + item.v + '</span>';
   }
+  return '<div class="setting-chip">' +
+    '<span class="setting-name">' + item.n + '</span>' +
+    right +
+  '</div>';
+}
 
-  function countModule(key) {
-    let c = 0;
-    for (const g of MODULE_DATA[key].groups) c += g.items.length;
-    return c;
+function renderModule(key) {
+  const mod = MODULE_DATA[key];
+  let html = '';
+  for (const g of mod.groups) {
+    html += '<div class="settings-group">';
+    html += '<h3 class="group-title">' + g.title + '</h3>';
+    html += '<div class="settings-grid">';
+    for (const item of g.items) html += renderSettingItem(item);
+    html += '</div></div>';
   }
+  return html;
+}
 
-  // Построить навигацию вкладок
-  const tabsNav = document.getElementById('tabs-nav');
-  const tabsContent = document.getElementById('tabs-content');
-  const tabKeys = Object.keys(MODULE_DATA);
+const modContent = document.getElementById('modContent');
+modContent.innerHTML = renderModule('rage');
 
-  tabKeys.forEach((key, idx) => {
-    const mod = MODULE_DATA[key];
-    const count = countModule(key);
-
-    const btn = document.createElement('button');
-    btn.className = 'tab-btn' + (idx === 0 ? ' active' : '');
-    btn.dataset.tab = key;
-    btn.innerHTML = '<span>' + mod.label + '</span><span class="tab-count">' + count + '</span>';
-    tabsNav.appendChild(btn);
-
-    const panel = document.createElement('div');
-    panel.className = 'tab-panel' + (idx === 0 ? ' active' : '');
-    panel.id = 'tab-' + key;
-    panel.innerHTML = renderTabPanel(key);
-    tabsContent.appendChild(panel);
-  });
-
-  // Переключение
-  tabsNav.addEventListener('click', (e) => {
-    const btn = e.target.closest('.tab-btn');
-    if (!btn) return;
-    const key = btn.dataset.tab;
-
-    tabsNav.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+document.querySelectorAll('.side-item[data-mod]').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.side-item').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    playClick(540);
+    const key = btn.dataset.mod;
+    modContent.innerHTML = renderModule(key);
+    modContent.scrollTop = 0;
+  };
+});
 
-    tabsContent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    document.getElementById('tab-' + key).classList.add('active');
-  });
+/* ==================== PRELOADER ==================== */
+const matrix = document.getElementById('dotMatrix');
+for (let i = 0; i < 25; i++) {
+  const s = document.createElement('span');
+  s.style.animationDelay = ((i % 5) * 0.1 + Math.floor(i / 5) * 0.08) + 's';
+  matrix.appendChild(s);
+}
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('preloader').classList.add('hide'), 650);
+});
 
-  /* ==================== LOADSTRING COPY ==================== */
-  const LOADSTRING = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/kepo4ka-variable/omg/refs/heads/main/penis.lua"))()';
+/* ==================== SFX ==================== */
+let sfxEnabled = true;
+let audioCtx = null;
+function playClick(freq = 520) {
+  if (!sfxEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.045);
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+  } catch (e) {}
+}
+document.getElementById('sfxBtn').onclick = function() {
+  sfxEnabled = !sfxEnabled;
+  this.textContent = 'SFX: ' + (sfxEnabled ? 'ON' : 'OFF');
+  playClick(640);
+};
 
-  function copyLoadstring() {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(LOADSTRING)
-        .then(() => { showToast('✦ Скопировано в буфер'); flashCopyButton(); })
-        .catch(() => fallbackCopy());
-    } else {
-      fallbackCopy();
+/* ==================== THEME ==================== */
+const themes = [
+  { id: 'bloody', label: 'Тема: Bloody' },
+  { id: 'monochrome', label: 'Тема: Mono' },
+  { id: 'cosmic', label: 'Тема: Cosmic' }
+];
+let tIdx = 0;
+document.getElementById('themeBtn').onclick = function() {
+  tIdx = (tIdx + 1) % themes.length;
+  document.body.setAttribute('data-theme', themes[tIdx].id);
+  this.textContent = themes[tIdx].label;
+  playClick(600);
+};
+
+/* ==================== PARTICLE CANVAS ==================== */
+const canvas = document.getElementById('space-canvas');
+const ctx = canvas.getContext('2d');
+let w, h, particles = [];
+const mouse = { x: -999, y: -999 };
+
+function resize() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+  particles = Array.from({ length: 85 }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    vx: (Math.random() - 0.5) * 0.25,
+    vy: (Math.random() - 0.5) * 0.25,
+    r: Math.random() * 1.5 + 0.5
+  }));
+}
+window.addEventListener('resize', resize);
+resize();
+
+window.addEventListener('mousemove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  document.getElementById('cursorCoord').textContent = `X ${e.clientX} · Y ${e.clientY}`;
+});
+
+function animateCanvas() {
+  ctx.clearRect(0, 0, w, h);
+  const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+    if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+    const dx = mouse.x - p.x;
+    const dy = mouse.y - p.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 140) {
+      p.x -= dx * 0.015;
+      p.y -= dy * 0.015;
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = (1 - dist / 140) * 0.35;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(mouse.x, mouse.y);
+      ctx.stroke();
     }
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = dist < 140 ? accent : '#ffffff';
+    ctx.fillRect(p.x, p.y, p.r, p.r);
   }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateCanvas);
+}
+animateCanvas();
 
-  function fallbackCopy() {
-    const ta = document.createElement('textarea');
-    ta.value = LOADSTRING;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand('copy');
-      showToast('✦ Скопировано в буфер');
-      flashCopyButton();
-    } catch (e) {
-      showToast('Не удалось скопировать');
+/* ==================== LIVE STATS ==================== */
+setInterval(() => {
+  document.getElementById('fpsVal').textContent = (238 + Math.floor(Math.random() * 4)) + ' FPS';
+  document.getElementById('pingVal').textContent = (13 + Math.floor(Math.random() * 3)) + ' MS';
+}, 1400);
+
+/* ==================== DRAG HUD ==================== */
+document.querySelectorAll('[data-drag]').forEach(el => {
+  let dragging = false, ox = 0, oy = 0;
+  el.addEventListener('mousedown', e => {
+    dragging = true;
+    const rect = el.getBoundingClientRect();
+    ox = e.clientX - rect.left;
+    oy = e.clientY - rect.top;
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+    el.style.left = rect.left + 'px';
+    el.style.top = rect.top + 'px';
+    playClick(440);
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    el.style.left = Math.max(8, Math.min(window.innerWidth - el.offsetWidth - 8, e.clientX - ox)) + 'px';
+    el.style.top = Math.max(70, Math.min(window.innerHeight - el.offsetHeight - 8, e.clientY - oy)) + 'px';
+  });
+  window.addEventListener('mouseup', () => { dragging = false; });
+});
+
+/* ==================== LOADSTRING COPY ==================== */
+const LOADSTRING = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/kepo4ka-variable/omg/refs/heads/main/penis.lua"))()';
+
+function copyLoadstring() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(LOADSTRING)
+      .then(() => { showToast('✦ Скопировано в буфер'); flashCopyBtn(); })
+      .catch(() => fallbackCopy());
+  } else {
+    fallbackCopy();
+  }
+}
+function fallbackCopy() {
+  const ta = document.createElement('textarea');
+  ta.value = LOADSTRING;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('✦ Скопировано в буфер');
+    flashCopyBtn();
+  } catch (e) {
+    showToast('Не удалось скопировать');
+  }
+  document.body.removeChild(ta);
+}
+function flashCopyBtn() {
+  const btn = document.getElementById('copyBtnMain');
+  if (!btn) return;
+  const original = btn.textContent;
+  btn.textContent = 'Готово';
+  setTimeout(() => btn.textContent = original, 1600);
+}
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ==================== FAQ ==================== */
+function toggleFaq(item) {
+  item.classList.toggle('open');
+  playClick(460);
+}
+
+/* ==================== MODAL ==================== */
+function openModal(type, payload = '') {
+  playClick(580);
+  document.getElementById('modalTitle').textContent = 'Уведомление';
+  document.getElementById('modalBody').innerHTML = payload;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+/* ==================== SMOOTH SCROLL ==================== */
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    const href = link.getAttribute('href');
+    if (href === '#') return;
+    const target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    document.body.removeChild(ta);
-  }
-
-  function flashCopyButton() {
-    const btn = document.getElementById('copy-btn-main');
-    if (!btn) return;
-    const label = btn.querySelector('span');
-    const original = label.textContent;
-    btn.classList.add('copied');
-    label.textContent = 'Готово';
-    setTimeout(() => {
-      btn.classList.remove('copied');
-      label.textContent = original;
-    }, 1600);
-  }
-
-  let toastTimer;
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
-  }
-
-  /* ==================== ПРЕЛОАДЕР ==================== */
-  const matrixGrid = document.getElementById('matrix-grid');
-  const dots = [];
-  for (let i = 0; i < 25; i++) {
-    const dot = document.createElement('div');
-    dot.className = 'matrix-dot';
-    matrixGrid.appendChild(dot);
-    dots.push(dot);
-  }
-
-  const frames = [
-    [12],
-    [7, 11, 13, 17],
-    [2, 6, 8, 10, 14, 16, 18, 22],
-    [1, 3, 5, 9, 15, 19, 21, 23],
-    [0, 4, 20, 24, 6, 8, 16, 18],
-    [7, 11, 12, 13, 17]
-  ];
-
-  let frameIdx = 0;
-  const loaderInterval = setInterval(() => {
-    dots.forEach(d => d.classList.remove('active', 'mid'));
-    const prev = frames[(frameIdx - 1 + frames.length) % frames.length];
-    const curr = frames[frameIdx];
-    prev.forEach(i => dots[i].classList.add('mid'));
-    curr.forEach(i => {
-      dots[i].classList.remove('mid');
-      dots[i].classList.add('active');
-    });
-    frameIdx = (frameIdx + 1) % frames.length;
-  }, 170);
-
-  /* ==================== ЗАПУСК ==================== */
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      const preloader = document.getElementById('preloader');
-      const mainView = document.getElementById('main');
-      const overlay = document.getElementById('welcome-overlay');
-
-      preloader.classList.add('hidden');
-      mainView.classList.add('visible');
-
-      setTimeout(() => {
-        overlay.classList.add('show');
-        setTimeout(() => overlay.classList.remove('show'), 1300);
-      }, 450);
-
-      setTimeout(() => clearInterval(loaderInterval), 800);
-    }, 1000);
   });
-
-  /* ==================== REVEAL ON SCROLL ==================== */
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('in-view');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.08 });
-
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-  /* ==================== SMOOTH SCROLL ==================== */
-  document.querySelectorAll('a[href^="#"]').forEach(link => {
-    link.addEventListener('click', (e) => {
-      const href = link.getAttribute('href');
-      if (href === '#') return;
-      const target = document.querySelector(href);
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
-  });
+});
 </script>
 </body>
 </html>
