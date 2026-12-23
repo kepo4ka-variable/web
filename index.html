@@ -21,6 +21,7 @@
   --accent-glow: rgba(220, 38, 56, 0.25);
   --btn-bg: #f4f4f6;
   --btn-text: #050507;
+  --green: #4ade80;
 }
 [data-theme="monochrome"] { --accent: #ffffff; --accent-glow: rgba(255,255,255,0.18); }
 [data-theme="cosmic"] { --accent: #6366f1; --accent-glow: rgba(99,102,241,0.25); }
@@ -120,7 +121,7 @@ header {
 .nav-links { display: flex; align-items: center; gap: 26px; }
 .nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; transition: color 0.2s; }
 .nav-links a:hover { color: var(--text); }
-.header-actions { display: flex; align-items: center; gap: 10px; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
 .pill-btn {
   background: rgba(255,255,255,0.04);
   border: 1px solid var(--border);
@@ -134,6 +135,7 @@ header {
 .pill-btn:hover { border-color: var(--border-strong); background: rgba(255,255,255,0.08); }
 .pill-btn.white { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg); font-weight: 600; }
 .pill-btn.white:hover { opacity: 0.9; transform: translateY(-1px); }
+.pill-btn.dc:hover { border-color: #5865f2; color: #5865f2; }
 
 /* ============= MAIN ============= */
 main { position: relative; z-index: 10; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
@@ -208,7 +210,7 @@ section { padding: 76px 0 24px; }
   max-width: 560px; margin: 0 auto 42px;
 }
 
-/* ============= LOADSTRING BLOCK ============= */
+/* ============= LOADSTRING ============= */
 .loadstring-wrap {
   max-width: 920px; margin: 0 auto;
   background: rgba(11, 11, 15, 0.86);
@@ -247,16 +249,14 @@ section { padding: 76px 0 24px; }
 }
 .dot-live {
   display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-  background: #4ade80; margin-right: 6px;
+  background: var(--green); margin-right: 6px;
   box-shadow: 0 0 8px rgba(74,222,128,0.6);
   animation: pulse 2s ease-in-out infinite;
 }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-/* ============= CLIENT WINDOW (GID MENU) ============= */
-.client-window-wrap {
-  margin-top: 44px; perspective: 1200px;
-}
+/* ============= MODULE WINDOW ============= */
+.client-window-wrap { margin-top: 44px; perspective: 1200px; }
 .client-window {
   background: rgba(11, 11, 15, 0.86);
   backdrop-filter: blur(20px);
@@ -272,7 +272,7 @@ section { padding: 76px 0 24px; }
   background: rgba(255,255,255,0.02);
   gap: 12px;
 }
-.win-body { display: grid; grid-template-columns: 210px 1fr; }
+.win-body { display: grid; grid-template-columns: 200px 1fr; }
 .win-sidebar {
   border-right: 1px solid var(--border);
   padding: 16px 12px;
@@ -304,22 +304,59 @@ section { padding: 76px 0 24px; }
   padding: 1px 6px; border-radius: 4px;
 }
 .win-content {
-  padding: 20px 24px;
-  height: 580px; overflow-y: auto;
+  padding: 18px 22px;
+  height: 620px; overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,0.15) transparent;
 }
 .win-content::-webkit-scrollbar { width: 6px; }
-.win-content::-webkit-scrollbar-track { background: transparent; }
 .win-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
 
-.settings-group { margin-bottom: 26px; }
+.module-head-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 16px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.module-head-info {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--muted);
+}
+.module-head-info .accent { color: var(--accent); }
+.mod-search {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 12px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  outline: none;
+  width: 180px;
+  transition: border-color 0.2s;
+}
+.mod-search:focus { border-color: var(--accent); }
+.mod-search::placeholder { color: var(--muted); }
+.reset-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.settings-group { margin-bottom: 24px; }
 .settings-group:last-child { margin-bottom: 0; }
 .group-title {
   font-family: 'JetBrains Mono', monospace;
   font-size: 10.5px; color: var(--muted);
   letter-spacing: 0.12em; text-transform: uppercase;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   display: flex; align-items: center; gap: 8px;
 }
 .group-title::before {
@@ -329,8 +366,9 @@ section { padding: 76px 0 24px; }
 }
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 6px;
+  align-items: stretch;
 }
 .setting-chip {
   display: flex; align-items: center; justify-content: space-between;
@@ -341,6 +379,7 @@ section { padding: 76px 0 24px; }
   border-radius: 8px;
   font-size: 12.5px;
   transition: all 0.2s ease;
+  min-height: 42px;
 }
 .setting-chip:hover { border-color: rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); }
 .setting-name { color: #c0c0cc; line-height: 1.35; font-size: 12px; }
@@ -353,13 +392,46 @@ section { padding: 76px 0 24px; }
   border-radius: 5px;
 }
 .setting-value.dim { color: var(--muted); font-style: italic; }
-.setting-value.accent { color: var(--accent); background: var(--accent-glow); }
+
+/* Slider chip */
+.setting-chip.slider-chip {
+  display: flex; flex-direction: column;
+  align-items: stretch; justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+}
+.slider-header {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.slider-input {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px; outline: none; cursor: pointer;
+}
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--accent); cursor: grab;
+  box-shadow: 0 0 8px var(--accent-glow);
+  transition: transform 0.15s;
+}
+.slider-input::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.slider-input::-webkit-slider-thumb:active { cursor: grabbing; }
+.slider-input::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--accent); cursor: grab; border: none;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.slider-input::-moz-range-track {
+  height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px;
+}
 
 /* Toggle */
 .switch {
   width: 32px; height: 18px; border-radius: 999px;
   background: rgba(255,255,255,0.1); position: relative;
-  flex-shrink: 0; transition: background 0.2s;
+  flex-shrink: 0; transition: background 0.2s; cursor: pointer;
 }
 .switch::after {
   content: ''; position: absolute; top: 2px; left: 2px;
@@ -369,7 +441,42 @@ section { padding: 76px 0 24px; }
 .switch.on { background: var(--accent); }
 .switch.on::after { transform: translateX(14px); }
 
-/* Key badge */
+/* Combo */
+.combo-select {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 5px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 3px 6px;
+  cursor: pointer; outline: none;
+  max-width: 140px;
+  transition: border-color 0.2s;
+}
+.combo-select:hover { border-color: rgba(255,255,255,0.2); }
+.combo-select:focus { border-color: var(--accent); }
+.combo-select option { background: #14141a; color: var(--text); }
+
+/* Text */
+.text-input {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 5px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 3px 7px;
+  outline: none;
+  width: 110px;
+  text-align: right;
+  transition: border-color 0.2s;
+}
+.text-input:focus { border-color: var(--accent); }
+.text-input::placeholder { color: var(--muted); font-style: italic; }
+.text-input[readonly] { opacity: 0.6; cursor: not-allowed; }
+
+/* Key */
 .key-badge {
   padding: 2px 8px;
   background: #14141a;
@@ -379,7 +486,19 @@ section { padding: 76px 0 24px; }
   font-size: 10.5px; font-weight: 600;
   color: var(--text);
   flex-shrink: 0;
-  min-width: 22px; text-align: center;
+  min-width: 24px; text-align: center;
+}
+.key-badge.clickable { cursor: pointer; transition: all 0.2s; }
+.key-badge.clickable:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.key-badge.listening {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent);
+  animation: listeningPulse 1s ease-in-out infinite;
+}
+@keyframes listeningPulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  50% { box-shadow: 0 0 0 4px transparent; }
 }
 
 /* ============= FEATURES 2x2 ============= */
@@ -423,23 +542,8 @@ section { padding: 76px 0 24px; }
 .step-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
 .step-desc { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 
-/* ============= FAQ + CONTACTS ============= */
+/* ============= FAQ ============= */
 .faq-wrap { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: start; }
-.support-stack { display: grid; gap: 12px; }
-.sup-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px; padding: 16px;
-  transition: border-color 0.2s, transform 0.2s;
-}
-.sup-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-.sup-card h4 { font-size: 14px; margin-bottom: 4px; }
-.sup-card p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-.sup-link {
-  font-size: 12px; color: var(--text); text-decoration: none;
-  font-weight: 500;
-}
-.sup-link:hover { color: var(--accent); }
 .faq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .faq-item {
   background: var(--surface);
@@ -461,7 +565,63 @@ section { padding: 76px 0 24px; }
   transition: max-height 0.25s ease, margin-top 0.25s ease;
   line-height: 1.55;
 }
-.faq-item.open .faq-a { max-height: 140px; margin-top: 9px; }
+.faq-item.open .faq-a { max-height: 160px; margin-top: 9px; }
+
+/* ============= CONTACTS ============= */
+.contacts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.contact-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+.contact-card:hover {
+  border-color: var(--border-strong);
+  background: rgba(255,255,255,0.04);
+  transform: translateY(-2px);
+}
+.contact-icon {
+  width: 42px; height: 42px;
+  border-radius: 11px;
+  background: #14141a;
+  border: 1px solid var(--border-strong);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 600;
+  color: var(--text);
+  flex-shrink: 0;
+}
+.contact-body { flex: 1; min-width: 0; }
+.contact-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 0.08em; margin-bottom: 3px;
+  text-transform: uppercase;
+}
+.contact-value {
+  font-size: 14px; font-weight: 600;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.contact-arrow {
+  color: var(--muted); font-size: 16px;
+  transition: transform 0.25s, color 0.25s;
+  flex-shrink: 0;
+}
+.contact-card:hover .contact-arrow {
+  color: var(--text);
+  transform: translateX(4px);
+}
 
 /* ============= FOOTER ============= */
 footer {
@@ -483,7 +643,7 @@ footer {
 .status-pill {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 3px 10px; border-radius: 999px;
-  border: 1px solid var(--border); font-size: 11px; color: #4ade80;
+  border: 1px solid var(--border); font-size: 11px; color: var(--green);
   margin-left: 10px;
 }
 
@@ -498,6 +658,7 @@ footer {
   transition: opacity 0.3s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 999;
   box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  pointer-events: none;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -513,11 +674,15 @@ footer {
 }
 
 /* ============= RESPONSIVE ============= */
+@media (max-width: 1000px) {
+  .header-actions .pill-btn:not(.white):not(.dc) { display: none; }
+  .nav-links { display: none; }
+}
 @media (max-width: 900px) {
   .win-body, .feat-grid, .steps-grid, .faq-wrap, .faq-grid, footer { grid-template-columns: 1fr; }
-  .nav-links, .bg-hud-layer, .grid-ruler-top { display: none; }
-  .win-content { height: auto; max-height: 500px; }
-  .header-actions .pill-btn:not(.white) { display: none; }
+  .bg-hud-layer, .grid-ruler-top { display: none; }
+  .win-content { height: auto; max-height: 600px; }
+  .contacts-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -535,7 +700,7 @@ footer {
 <canvas id="space-canvas"></canvas>
 <div class="grid-ruler-top">
   <span>GID v4.17 · IN-GAME LUA API</span>
-  <span>GOD_IN_DEADS // INTERACTIVE OVERLAY</span>
+  <span>GOD_IN_DEADS // INTERACTIVE GUI</span>
   <span id="cursorCoord">X 0 · Y 0</span>
 </div>
 
@@ -546,14 +711,12 @@ footer {
     <div class="hud-row"><span>v4.17</span><span class="hud-val" id="fpsVal">240 FPS</span></div>
     <div class="hud-row"><span>Ping</span><span class="hud-val" id="pingVal">14 MS</span></div>
   </div>
-
   <div class="hud-float" style="top: 235px; left: 34px;" data-drag>
     <div class="hud-title"><span>Resolver</span><span class="hud-dot"></span></div>
     <div class="hud-row"><span>Mode</span><span class="hud-val">Exploit-Phase</span></div>
     <div class="hud-row"><span>Hit rate</span><span class="hud-val">94.2%</span></div>
     <div class="hud-row"><span>Missed</span><span>0 / 17</span></div>
   </div>
-
   <div class="hud-float" style="bottom: 130px; left: 32px;" data-drag>
     <div class="hud-title"><span>Keybinds</span><span class="hud-dot"></span></div>
     <div class="hud-row"><span>Min dmg override</span><span class="hud-val">[E]</span></div>
@@ -561,21 +724,18 @@ footer {
     <div class="hud-row"><span>Force safe point</span><span>[N]</span></div>
     <div class="hud-row"><span>Boost</span><span>[V]</span></div>
   </div>
-
   <div class="hud-float" style="top: 120px; right: 28px;" data-drag>
     <div class="hud-title"><span>AntiAim</span><span class="hud-dot"></span></div>
     <div class="hud-row"><span>Side</span><span class="hud-val">Adaptive</span></div>
     <div class="hud-row"><span>Flip in</span><span class="hud-val">3t</span></div>
     <div class="hud-row"><span>Desync</span><span>86°</span></div>
   </div>
-
   <div class="hud-float" style="top: 275px; right: 36px;" data-drag>
     <div class="hud-title"><span>Rage</span><span class="hud-dot"></span></div>
     <div class="hud-row"><span>Min dmg</span><span class="hud-val">100 HP</span></div>
     <div class="hud-row"><span>Hitchance</span><span class="hud-val">45%</span></div>
     <div class="hud-row"><span>Target</span><span>Highest dmg</span></div>
   </div>
-
   <div class="hud-float" style="bottom: 110px; right: 34px;" data-drag>
     <div class="hud-title"><span>Cloud Configs</span><span class="hud-dot"></span></div>
     <div class="hud-row"><span>Worker</span><span class="hud-val">ONLINE</span></div>
@@ -598,6 +758,12 @@ footer {
   <div class="header-actions">
     <button class="pill-btn" id="themeBtn">Тема: Bloody</button>
     <button class="pill-btn" id="sfxBtn">SFX: ON</button>
+    <a href="https://discord.gg/Y7XK7WC4r" target="_blank" class="pill-btn dc">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+      </svg>
+      <span>Discord</span>
+    </a>
     <a href="https://t.me/gidlua" target="_blank" class="pill-btn white">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.832.943z"/>
@@ -654,18 +820,18 @@ footer {
     </div>
   </section>
 
-  <!-- MODULES (114 settings) -->
+  <!-- MODULES GUI -->
   <section id="modules">
     <div class="sec-kicker">02 · ФУНКЦИОНАЛ</div>
-    <h2 class="sec-title">Все модули gid v4.17</h2>
-    <p class="sec-sub">114 настроек в 4 модулях. Кликай по вкладкам слева — справа открывается полный набор тумблеров, слайдеров и биндов.</p>
+    <h2 class="sec-title">Живое меню gid v4.17</h2>
+    <p class="sec-sub">Это не картинка — <b style="color:var(--text)">всё кликабельно</b>. Тумблеры переключаются, слайдеры тянутся, комбо открываются, кнопки перебинживаются (клик → жми клавишу). Состояние сохраняется в браузере.</p>
 
     <div class="client-window-wrap">
       <div class="client-window">
         <div class="win-topbar">
           <div class="win-dots"><i></i><i></i><i></i></div>
           <div class="win-title">GOD_IN_DEADS // gid v4.17 · <span style="color:var(--accent)">IN-GAME</span></div>
-          <div class="win-title">LUA API · <span style="color:#4ade80">READY</span></div>
+          <div class="win-title">LUA API · <span style="color:var(--green)">READY</span></div>
         </div>
         <div class="win-body">
           <aside class="win-sidebar">
@@ -675,7 +841,7 @@ footer {
             <button class="side-item" data-mod="resolver"><span>Resolver</span><span class="cnt">17</span></button>
             <button class="side-item" data-mod="misc"><span>Misc</span><span class="cnt">15</span></button>
           </aside>
-          <div class="win-content" id="modContent"></div>
+          <div class="win-content" id="winContent"></div>
         </div>
       </div>
     </div>
@@ -699,7 +865,6 @@ footer {
         <h3>Ragebot</h3>
         <p>45 настроек: хитбоксы, multipoint, baim-логика по HP, wallbang-дамаг, auto-tune hitchance и per-weapon конфиги для Sniper / Pistol / Other.</p>
       </div>
-
       <div class="feat-card">
         <div class="feat-preview">
           <div class="hud-row"><span>Pitch</span><span class="hud-val">Down</span></div>
@@ -711,7 +876,6 @@ footer {
         <h3>AntiAim</h3>
         <p>37 настроек: pitch/yaw-моды, desync per-state (stand/move/air/crouch), fake lag с адаптивным choke, anti-brute, defensive flick и extended angles.</p>
       </div>
-
       <div class="feat-card">
         <div class="feat-preview">
           <div class="hud-row"><span>Mode</span><span class="hud-val">Exploit-Phase</span></div>
@@ -723,7 +887,6 @@ footer {
         <h3>Resolver</h3>
         <p>17 настроек: 9 режимов резолвера, phase-shift, desync-poke, LBY snap, backtrack exploit и обучение на попаданиях/промахах.</p>
       </div>
-
       <div class="feat-card">
         <div class="feat-preview">
           <div class="hud-row"><span>Clantag</span><span class="hud-val">gid.lua</span></div>
@@ -763,28 +926,45 @@ footer {
     </div>
   </section>
 
-  <!-- FAQ + CONTACTS -->
+  <!-- FAQ -->
   <section id="faq">
     <div class="sec-kicker">05 · ПОМОЩЬ</div>
     <h2 class="sec-title">Частые вопросы</h2>
-    <p class="sec-sub">Всё, что нужно знать перед запуском. Не нашёл ответ — напиши нам.</p>
+    <p class="sec-sub">Всё, что нужно знать перед запуском. Не нашёл ответ — напиши нам в Telegram или Discord.</p>
 
     <div class="faq-wrap">
-      <div class="support-stack">
-        <div class="sup-card">
-          <h4>Telegram канал</h4>
-          <p>Апдейты, релизы и анонсы новых фич GID.</p>
-          <a href="https://t.me/gidlua" target="_blank" class="sup-link">Открыть @gidlua →</a>
-        </div>
-        <div class="sup-card">
-          <h4>Связь с владельцем</h4>
-          <p>Личка для багрепортов, вопросов и предложений.</p>
-          <a href="https://t.me/k3po4k1" target="_blank" class="sup-link">Открыть @k3po4k1 →</a>
-        </div>
-        <div class="sup-card">
-          <h4>Discord юзер</h4>
-          <p>Контакт для связи в Discord-сообществе.</p>
-          <a href="javascript:void(0)" class="sup-link" onclick="openModal('info', 'Discord юзер: <b>kupai1337</b>')">Показать: kupai1337 →</a>
+      <div class="contacts-grid" style="grid-template-columns: 1fr;">
+        <a href="https://t.me/gidlua" target="_blank" class="contact-card">
+          <div class="contact-icon">TG</div>
+          <div class="contact-body">
+            <div class="contact-label">Telegram канал</div>
+            <div class="contact-value">@gidlua</div>
+          </div>
+          <span class="contact-arrow">→</span>
+        </a>
+        <a href="https://discord.gg/Y7XK7WC4r" target="_blank" class="contact-card">
+          <div class="contact-icon">DC</div>
+          <div class="contact-body">
+            <div class="contact-label">Discord канал</div>
+            <div class="contact-value">discord.gg/Y7XK7WC4r</div>
+          </div>
+          <span class="contact-arrow">→</span>
+        </a>
+        <a href="https://t.me/k3po4k1" target="_blank" class="contact-card">
+          <div class="contact-icon">OWN</div>
+          <div class="contact-body">
+            <div class="contact-label">Владелец · Telegram</div>
+            <div class="contact-value">@k3po4k1</div>
+          </div>
+          <span class="contact-arrow">→</span>
+        </a>
+        <div class="contact-card" onclick="copyToClipboard('kupai1337', 'Discord юзер скопирован')">
+          <div class="contact-icon">DC</div>
+          <div class="contact-body">
+            <div class="contact-label">Discord юзер</div>
+            <div class="contact-value">kupai1337</div>
+          </div>
+          <span class="contact-arrow">⎘</span>
         </div>
       </div>
 
@@ -811,7 +991,7 @@ footer {
         </div>
         <div class="faq-item" onclick="toggleFaq(this)">
           <div class="faq-q"><div><span class="num">06</span>Что делает Anti-Brute?</div><span>+</span></div>
-          <div class="faq-a">Resovler учится на твоих промахах: запоминает битые углы (bad_time = 3s), временно банит их и подбирает следующий угол из набора кандидатов.</div>
+          <div class="faq-a">Resolver учится на твоих промахах: запоминает битые углы (bad_time = 3s), временно банит их и подбирает следующий угол из набора кандидатов.</div>
         </div>
       </div>
     </div>
@@ -839,8 +1019,8 @@ footer {
   <div class="f-col">
     <h5>Соцсети</h5>
     <a href="https://t.me/gidlua" target="_blank">Telegram канал</a>
+    <a href="https://discord.gg/Y7XK7WC4r" target="_blank">Discord канал</a>
     <a href="https://t.me/k3po4k1" target="_blank">Владелец</a>
-    <a href="javascript:void(0)" onclick="openModal('info', 'Discord: <b>kupai1337</b>')">Discord</a>
   </div>
   <div class="f-col">
     <h5>Версия</h5>
@@ -865,65 +1045,67 @@ footer {
 <div class="toast" id="toast">Скопировано</div>
 
 <script>
-/* ==================== МОДУЛИ ==================== */
+/* ============================================================
+   DATA: 114 настроек с полной мета-информацией
+   ============================================================ */
 const MODULE_DATA = {
   rage: {
     label: 'Rage',
     groups: [
       { title: 'Ragebot', items: [
         { t: 'toggle', n: 'Enable ragebot', v: true },
-        { t: 'combo', n: 'Target selection', v: 'Highest damage' },
+        { t: 'combo', n: 'Target selection', v: 'Highest damage', opts: ['Highest damage', 'Near crosshair', 'Best hitchance', 'Cycle'] },
         { t: 'toggle', n: 'Hitbox: head', v: true },
         { t: 'toggle', n: 'Hitbox: chest', v: true },
         { t: 'toggle', n: 'Hitbox: pelvis', v: true },
         { t: 'toggle', n: 'Hitbox: legs', v: true },
         { t: 'toggle', n: 'Hitbox: arms', v: false },
         { t: 'toggle', n: 'Multipoint', v: true },
-        { t: 'slider', n: 'Multipoint scale', v: '90%' },
+        { t: 'slider', n: 'Multipoint scale', v: 90, min: 20, max: 100, u: '%' },
         { t: 'toggle', n: 'Min dmg → enemy HP if lower', v: true },
         { t: 'toggle', n: 'Baim when HP low', v: true },
-        { t: 'slider', n: 'Baim HP threshold', v: '40 HP' },
+        { t: 'slider', n: 'Baim HP threshold', v: 40, min: 1, max: 100, u: ' HP' },
         { t: 'toggle', n: 'Baim if body shot is lethal', v: true },
         { t: 'toggle', n: 'Baim airborne enemies', v: true },
         { t: 'toggle', n: 'Raise min dmg on wallbangs', v: true },
-        { t: 'slider', n: 'Wallbang min damage', v: '30 HP' },
+        { t: 'slider', n: 'Wallbang min damage', v: 30, min: 1, max: 100, u: ' HP' },
         { t: 'toggle', n: 'NoSpread server: hitchance 1%', v: true },
         { t: 'toggle', n: 'Auto-tune hitchance', v: true },
-        { t: 'slider', n: 'Auto-tune max bonus', v: '14%' },
+        { t: 'slider', n: 'Auto-tune max bonus', v: 14, min: 0, max: 30, u: '%' },
         { t: 'toggle', n: 'Adaptive hitboxes per target', v: true },
         { t: 'toggle', n: 'Prioritize lethal / low-HP targets', v: true }
       ]},
       { title: 'Weapon configs', items: [
-        { t: 'slider', n: 'Sniper min damage', v: '100 HP' },
-        { t: 'slider', n: 'Sniper hitchance', v: '45%' },
-        { t: 'slider', n: 'Pistol min damage', v: '70 HP' },
-        { t: 'slider', n: 'Pistol hitchance', v: '40%' },
-        { t: 'slider', n: 'Other min damage', v: '70 HP' },
-        { t: 'slider', n: 'Other hitchance', v: '40%' }
+        { t: 'slider', n: 'Sniper min damage', v: 100, min: 1, max: 100, u: ' HP' },
+        { t: 'slider', n: 'Sniper hitchance', v: 45, min: 1, max: 100, u: '%' },
+        { t: 'slider', n: 'Pistol min damage', v: 70, min: 1, max: 100, u: ' HP' },
+        { t: 'slider', n: 'Pistol hitchance', v: 40, min: 1, max: 100, u: '%' },
+        { t: 'slider', n: 'Other min damage', v: 70, min: 1, max: 100, u: ' HP' },
+        { t: 'slider', n: 'Other hitchance', v: 40, min: 1, max: 100, u: '%' }
       ]},
       { title: 'Overrides', items: [
         { t: 'key', n: 'Min damage override', v: 'E' },
-        { t: 'slider', n: 'Override min damage', v: '10 HP' },
+        { t: 'slider', n: 'Override min damage', v: 10, min: 1, max: 100, u: ' HP' },
         { t: 'key', n: 'Force baim', v: 'B' },
         { t: 'key', n: 'Force safe point', v: 'N' }
       ]},
       { title: 'Boost / Auto stop', items: [
         { t: 'key', n: 'Boost', v: 'V' },
-        { t: 'slider', n: 'Boost min damage', v: '10 HP' },
-        { t: 'slider', n: 'Boost hitchance', v: '20%' },
-        { t: 'combo', n: 'Boost hitboxes', v: 'Head + Body' },
+        { t: 'slider', n: 'Boost min damage', v: 10, min: 1, max: 100, u: ' HP' },
+        { t: 'slider', n: 'Boost hitchance', v: 20, min: 1, max: 100, u: '%' },
+        { t: 'combo', n: 'Boost hitboxes', v: 'Head + Body', opts: ['Head + Body', 'Head Only', 'Body Only', 'All'] },
         { t: 'toggle', n: 'Flush DT on boost press', v: false },
         { t: 'toggle', n: 'Auto stop', v: true },
         { t: 'toggle', n: 'Crouch while stopping', v: false },
-        { t: 'combo', n: 'Stop style', v: 'Both' }
+        { t: 'combo', n: 'Stop style', v: 'Both', opts: ['Both', 'Brake', 'Keys'] }
       ]},
       { title: 'Exploits', items: [
         { t: 'toggle', n: 'Break lag-comp on peek', v: true },
-        { t: 'slider', n: 'Min speed to teleport', v: '14' },
-        { t: 'slider', n: 'Teleport cooldown', v: '800 ms' },
+        { t: 'slider', n: 'Min speed to teleport', v: 14, min: 5, max: 60, u: '' },
+        { t: 'slider', n: 'Teleport cooldown', v: 800, min: 200, max: 3000, u: ' ms' },
         { t: 'toggle', n: 'Manual DT second shot', v: false },
-        { t: 'slider', n: 'DT min hitchance', v: '60%' },
-        { t: 'slider', n: 'DT max speed', v: '6' }
+        { t: 'slider', n: 'DT min hitchance', v: 60, min: 1, max: 100, u: '%' },
+        { t: 'slider', n: 'DT max speed', v: 6, min: 0, max: 40, u: '' }
       ]}
     ]
   },
@@ -932,48 +1114,48 @@ const MODULE_DATA = {
     groups: [
       { title: 'Angles', items: [
         { t: 'toggle', n: 'Enable anti-aim', v: true },
-        { t: 'combo', n: 'Pitch', v: 'Down' },
-        { t: 'slider', n: 'Base yaw', v: '180°' },
-        { t: 'combo', n: 'Yaw modifier', v: 'Random Jitter' },
-        { t: 'slider', n: 'Modifier amplitude', v: '28°' },
-        { t: 'slider', n: 'Modifier speed', v: '12' }
+        { t: 'combo', n: 'Pitch', v: 'Down', opts: ['Down', 'Up', 'Zero', 'Jitter', 'Random'] },
+        { t: 'slider', n: 'Base yaw', v: 180, min: -180, max: 180, u: '°' },
+        { t: 'combo', n: 'Yaw modifier', v: 'Random Jitter', opts: ['Off', 'Jitter', 'Random Jitter', 'Sway', 'Random', 'Spin', 'Center', '3-Way', '5-Way'] },
+        { t: 'slider', n: 'Modifier amplitude', v: 28, min: 0, max: 90, u: '°' },
+        { t: 'slider', n: 'Modifier speed', v: 12, min: 1, max: 40, u: '' }
       ]},
       { title: 'Desync engine', items: [
         { t: 'toggle', n: 'Desync', v: true },
-        { t: 'combo', n: 'Side mode', v: 'Adaptive' },
-        { t: 'slider', n: 'Min limit', v: '48°' },
-        { t: 'slider', n: 'Flip interval min', v: '1t' },
-        { t: 'slider', n: 'Flip interval max', v: '5t' },
-        { t: 'slider', n: 'Slow-down when hidden', v: '6×' },
-        { t: 'slider', n: 'Jitter mode period', v: '8t' },
+        { t: 'combo', n: 'Side mode', v: 'Adaptive', opts: ['Adaptive', 'Random', 'Freestand', 'Jitter', 'Key'] },
+        { t: 'slider', n: 'Min limit', v: 48, min: 0, max: 86, u: '°' },
+        { t: 'slider', n: 'Flip interval min', v: 1, min: 1, max: 5, u: 't' },
+        { t: 'slider', n: 'Flip interval max', v: 5, min: 1, max: 5, u: 't' },
+        { t: 'slider', n: 'Slow-down when hidden', v: 6, min: 1, max: 16, u: 'x' },
+        { t: 'slider', n: 'Jitter mode period', v: 8, min: 2, max: 32, u: 't' },
         { t: 'toggle', n: 'Flip freestand side', v: false },
         { t: 'toggle', n: 'Anti-brute (learn from hits)', v: true },
-        { t: 'slider', n: 'Remember hit angle', v: '3s' }
+        { t: 'slider', n: 'Remember hit angle', v: 3, min: 1, max: 10, u: 's' }
       ]},
       { title: 'Desync limit per state', items: [
-        { t: 'slider', n: 'Standing', v: '86°' },
-        { t: 'slider', n: 'Moving', v: '80°' },
-        { t: 'slider', n: 'Airborne', v: '86°' },
-        { t: 'slider', n: 'Crouching', v: '86°' }
+        { t: 'slider', n: 'Standing', v: 86, min: 0, max: 86, u: '°' },
+        { t: 'slider', n: 'Moving', v: 80, min: 0, max: 86, u: '°' },
+        { t: 'slider', n: 'Airborne', v: 86, min: 0, max: 86, u: '°' },
+        { t: 'slider', n: 'Crouching', v: 86, min: 0, max: 86, u: '°' }
       ]},
       { title: 'Fake lag', items: [
         { t: 'toggle', n: 'Fake lag', v: true },
-        { t: 'combo', n: 'Mode', v: 'Adaptive' },
-        { t: 'slider', n: 'Max choke', v: '8t' },
-        { t: 'slider', n: 'Min choke', v: '2t' },
-        { t: 'slider', n: 'Choke standing', v: '4t' },
-        { t: 'slider', n: 'Choke moving', v: '8t' },
-        { t: 'slider', n: 'Choke airborne', v: '10t' },
-        { t: 'slider', n: 'Choke crouching', v: '6t' },
-        { t: 'slider', n: 'Variability', v: '20%' }
+        { t: 'combo', n: 'Mode', v: 'Adaptive', opts: ['Adaptive', 'Static', 'Random', 'Fluctuate'] },
+        { t: 'slider', n: 'Max choke', v: 8, min: 0, max: 14, u: 't' },
+        { t: 'slider', n: 'Min choke', v: 2, min: 0, max: 14, u: 't' },
+        { t: 'slider', n: 'Choke standing', v: 4, min: 0, max: 14, u: 't' },
+        { t: 'slider', n: 'Choke moving', v: 8, min: 0, max: 14, u: 't' },
+        { t: 'slider', n: 'Choke airborne', v: 10, min: 0, max: 14, u: 't' },
+        { t: 'slider', n: 'Choke crouching', v: 6, min: 0, max: 14, u: 't' },
+        { t: 'slider', n: 'Variability', v: 20, min: 0, max: 100, u: '%' }
       ]},
       { title: 'Defensive / Extra', items: [
         { t: 'toggle', n: 'Defensive flick', v: false },
         { t: 'toggle', n: 'Auto defensive (burns DT)', v: false },
-        { t: 'slider', n: 'Auto defensive cooldown', v: '2s' },
+        { t: 'slider', n: 'Auto defensive cooldown', v: 2, min: 1, max: 10, u: 's' },
         { t: 'toggle', n: 'Extended angles', v: false },
-        { t: 'combo', n: 'Extended mode', v: 'Flip with side' },
-        { t: 'slider', n: 'Extended amount', v: '40%' }
+        { t: 'combo', n: 'Extended mode', v: 'Flip with side', opts: ['Static', 'Flip with side', 'Random'] },
+        { t: 'slider', n: 'Extended amount', v: 40, min: -100, max: 100, u: '%' }
       ]},
       { title: 'Utility keys', items: [
         { t: 'key', n: 'Invert cycle (90/180/−90/180)', v: 'F' },
@@ -986,12 +1168,12 @@ const MODULE_DATA = {
     groups: [
       { title: 'Resolver', items: [
         { t: 'toggle', n: 'Enable resolver', v: true },
-        { t: 'combo', n: 'Mode', v: 'Exploit-Phase' },
+        { t: 'combo', n: 'Mode', v: 'Exploit-Phase', opts: ['Smart', 'Adaptive', 'Brute-force', 'Freestanding', 'Opposite', 'Jitter-Aware', 'LBY-Predict', 'Lagcomp-Shift', 'Exploit-Phase'] },
         { t: 'toggle', n: 'Detect jitter', v: true },
         { t: 'toggle', n: 'Lock angle after hit', v: true },
-        { t: 'slider', n: 'Lock time', v: '6s' },
-        { t: 'slider', n: 'Ban missed angle', v: '4s' },
-        { t: 'slider', n: 'Baim after misses', v: '2' },
+        { t: 'slider', n: 'Lock time', v: 6, min: 1, max: 12, u: 's' },
+        { t: 'slider', n: 'Ban missed angle', v: 4, min: 1, max: 10, u: 's' },
+        { t: 'slider', n: 'Baim after misses', v: 2, min: 0, max: 5, u: '' },
         { t: 'toggle', n: 'Safe point on jitter targets', v: true },
         { t: 'toggle', n: 'Strict hurt confirmation', v: false },
         { t: 'toggle', n: 'Native-first (fallback before miss)', v: false },
@@ -1000,7 +1182,7 @@ const MODULE_DATA = {
       ]},
       { title: 'Resolver Exploit', items: [
         { t: 'toggle', n: 'Enable resolver exploit', v: true },
-        { t: 'slider', n: 'RTT phase lead ticks', v: '6t' },
+        { t: 'slider', n: 'RTT phase lead ticks', v: 6, min: 0, max: 24, u: 't' },
         { t: 'toggle', n: 'Desync-window side inversion', v: true },
         { t: 'toggle', n: 'LBY/desync delta snap', v: true },
         { t: 'toggle', n: 'Lagcomp backtrack exploit', v: true }
@@ -1013,76 +1195,334 @@ const MODULE_DATA = {
       { title: 'Clantag / Chat', items: [
         { t: 'toggle', n: 'Clantag', v: true },
         { t: 'text', n: 'Clantag text', v: 'gid.lua' },
-        { t: 'combo', n: 'Clantag mode', v: 'Typewriter' },
-        { t: 'slider', n: 'Step', v: '300 ms' },
+        { t: 'combo', n: 'Clantag mode', v: 'Typewriter', opts: ['Static', 'Marquee', 'Typewriter'] },
+        { t: 'slider', n: 'Step', v: 300, min: 100, max: 1000, u: ' ms' },
         { t: 'toggle', n: 'Kill say', v: false }
       ]},
       { title: 'Sounds', items: [
         { t: 'toggle', n: 'Custom hitsound', v: true },
-        { t: 'combo', n: 'Hitsound', v: 'skeet' },
-        { t: 'slider', n: 'Hitsound volume', v: '100%' },
-        { t: 'slider', n: 'Hitsound pitch', v: '100%' },
+        { t: 'combo', n: 'Hitsound', v: 'skeet', opts: ['skeet', 'neverlose', 'bell', 'bubble', 'fatality', 'coin'] },
+        { t: 'slider', n: 'Hitsound volume', v: 100, min: 10, max: 200, u: '%' },
+        { t: 'slider', n: 'Hitsound pitch', v: 100, min: 50, max: 200, u: '%' },
         { t: 'toggle', n: 'Custom killsound', v: false },
-        { t: 'combo', n: 'Killsound', v: 'neverlose' }
+        { t: 'combo', n: 'Killsound', v: 'neverlose', opts: ['neverlose', 'skeet', 'bell', 'bubble', 'fatality', 'coin'] }
       ]},
       { title: 'Cloud Configs (Banin Menu)', items: [
-        { t: 'text', n: 'Share code', v: '(пусто)' },
-        { t: 'text', n: 'Config name', v: '(пусто)' },
-        { t: 'text', n: 'Config code', v: '(пусто)' },
-        { t: 'text', n: 'Worker URL', v: 'cfg.kupai4849.workers.dev' },
-        { t: 'combo', n: 'Operations', v: 'publish / load / update / delete / list' }
+        { t: 'text', n: 'Share code', v: '', ph: '(вставь код)' },
+        { t: 'text', n: 'Config name', v: '', ph: '(пусто)' },
+        { t: 'text', n: 'Config code', v: '', ph: '(пусто)' },
+        { t: 'text', n: 'Worker URL', v: 'cfg.kupai4849.workers.dev', ro: true },
+        { t: 'text', n: 'Operations', v: 'publish / load / update / delete / list', ro: true }
       ]}
     ]
   }
 };
 
-/* ==================== РЕНДЕР НАСТРОЕК ==================== */
-function renderSettingItem(item) {
-  let right = '';
+/* ============================================================
+   STATE — defaults + localStorage
+   ============================================================ */
+const STATE_KEY = 'gid_state_v2';
+let state = {};
+let currentModule = 'rage';
+
+function getDefaults() {
+  const d = {};
+  Object.entries(MODULE_DATA).forEach(([mk, mod]) => {
+    mod.groups.forEach((g, gi) => {
+      g.items.forEach((item, ii) => {
+        d[`${mk}|${gi}|${ii}`] = item.v;
+      });
+    });
+  });
+  return d;
+}
+
+function loadState() {
+  const defaults = getDefaults();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+    state = Object.assign({}, defaults, saved);
+  } catch (e) {
+    state = defaults;
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+loadState();
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderSetting(item, id) {
+  const val = state[id];
   if (item.t === 'toggle') {
-    right = '<div class="switch ' + (item.v ? 'on' : '') + '"></div>';
-  } else if (item.t === 'slider' || item.t === 'combo') {
-    right = '<span class="setting-value">' + item.v + '</span>';
-  } else if (item.t === 'key') {
-    right = '<span class="key-badge">' + item.v + '</span>';
-  } else if (item.t === 'text') {
-    const dim = item.v === '(пусто)' ? ' dim' : '';
-    right = '<span class="setting-value' + dim + '">' + item.v + '</span>';
+    return `
+      <div class="setting-chip">
+        <span class="setting-name">${item.n}</span>
+        <div class="switch ${val ? 'on' : ''}" data-toggle="${id}"></div>
+      </div>`;
   }
-  return '<div class="setting-chip">' +
-    '<span class="setting-name">' + item.n + '</span>' +
-    right +
-  '</div>';
+  if (item.t === 'slider') {
+    return `
+      <div class="setting-chip slider-chip">
+        <div class="slider-header">
+          <span class="setting-name">${item.n}</span>
+          <span class="setting-value" data-slider-val="${id}" data-unit="${item.u || ''}">${val}${item.u || ''}</span>
+        </div>
+        <input type="range" class="slider-input" min="${item.min}" max="${item.max}" value="${val}" data-slider="${id}">
+      </div>`;
+  }
+  if (item.t === 'combo') {
+    const opts = item.opts.map(o => `<option value="${o}" ${o === val ? 'selected' : ''}>${o}</option>`).join('');
+    return `
+      <div class="setting-chip">
+        <span class="setting-name">${item.n}</span>
+        <select class="combo-select" data-combo="${id}">${opts}</select>
+      </div>`;
+  }
+  if (item.t === 'key') {
+    return `
+      <div class="setting-chip">
+        <span class="setting-name">${item.n}</span>
+        <span class="key-badge clickable" data-key="${id}">${val}</span>
+      </div>`;
+  }
+  if (item.t === 'text') {
+    const ph = item.ph || '';
+    const ro = item.ro ? 'readonly' : '';
+    return `
+      <div class="setting-chip">
+        <span class="setting-name">${item.n}</span>
+        <input type="text" class="text-input" value="${val}" placeholder="${ph}" ${ro} data-text="${id}">
+      </div>`;
+  }
+  return '';
 }
 
-function renderModule(key) {
-  const mod = MODULE_DATA[key];
-  let html = '';
-  for (const g of mod.groups) {
-    html += '<div class="settings-group">';
-    html += '<h3 class="group-title">' + g.title + '</h3>';
-    html += '<div class="settings-grid">';
-    for (const item of g.items) html += renderSettingItem(item);
-    html += '</div></div>';
-  }
-  return html;
+function renderModule(modKey) {
+  currentModule = modKey;
+  const mod = MODULE_DATA[modKey];
+  let totalCount = 0, toggleCount = 0, activeToggles = 0;
+
+  mod.groups.forEach((g, gi) => {
+    g.items.forEach((item, ii) => {
+      totalCount++;
+      const id = `${modKey}|${gi}|${ii}`;
+      if (item.t === 'toggle') {
+        toggleCount++;
+        if (state[id]) activeToggles++;
+      }
+    });
+  });
+
+  let html = `
+    <div class="module-head-bar">
+      <div class="module-head-info">
+        <span class="accent">${mod.label}</span> module · ${totalCount} настроек · <span class="accent">${activeToggles}</span>/${toggleCount} тумблеров ON
+      </div>
+      <input type="text" class="mod-search" id="modSearch" placeholder="Поиск настроек...">
+      <button class="reset-btn" onclick="resetModule('${modKey}')">↺ Сбросить модуль</button>
+    </div>
+    <div id="modSettings">`;
+
+  mod.groups.forEach((g, gi) => {
+    html += `<div class="settings-group" data-group>`;
+    html += `<h3 class="group-title">${g.title}</h3>`;
+    html += `<div class="settings-grid">`;
+    g.items.forEach((item, ii) => {
+      const id = `${modKey}|${gi}|${ii}`;
+      html += renderSetting(item, id);
+    });
+    html += `</div></div>`;
+  });
+
+  html += `</div>`;
+  document.getElementById('winContent').innerHTML = html;
+  bindSearch();
 }
 
-const modContent = document.getElementById('modContent');
-modContent.innerHTML = renderModule('rage');
+/* ============================================================
+   EVENT DELEGATION — клики по всему окну
+   ============================================================ */
+document.addEventListener('click', (e) => {
+  // Toggle
+  const sw = e.target.closest('[data-toggle]');
+  if (sw) {
+    const id = sw.dataset.toggle;
+    state[id] = !state[id];
+    sw.classList.toggle('on', state[id]);
+    saveState();
+    playClick(620);
+    updateStats();
+    return;
+  }
+  // Keybind
+  const kb = e.target.closest('[data-key]');
+  if (kb) {
+    startRebind(kb.dataset.key, kb);
+    return;
+  }
+});
 
+// Slider + text
+document.addEventListener('input', (e) => {
+  if (e.target.matches('[data-slider]')) {
+    const id = e.target.dataset.slider;
+    const v = parseFloat(e.target.value);
+    state[id] = v;
+    const label = document.querySelector(`[data-slider-val="${id}"]`);
+    if (label) {
+      const unit = label.dataset.unit || '';
+      label.textContent = v + unit;
+    }
+    saveState();
+  }
+  if (e.target.matches('[data-text]')) {
+    state[e.target.dataset.text] = e.target.value;
+    saveState();
+  }
+  if (e.target.matches('#modSearch')) {
+    filterSettings(e.target.value.toLowerCase());
+  }
+});
+
+// Combo
+document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-combo]')) {
+    state[e.target.dataset.combo] = e.target.value;
+    saveState();
+    playClick(540);
+  }
+});
+
+/* ============================================================
+   KEYBIND REBIND
+   ============================================================ */
+function startRebind(id, badge) {
+  // Cancel existing listening
+  document.querySelectorAll('.key-badge.listening').forEach(b => {
+    if (b.dataset.key) b.textContent = state[b.dataset.key];
+    b.classList.remove('listening');
+  });
+
+  badge.classList.add('listening');
+  badge.textContent = '...';
+  playClick(720);
+
+  const handler = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (e.key === 'Escape') {
+      badge.classList.remove('listening');
+      badge.textContent = state[id];
+      document.removeEventListener('keydown', handler, true);
+      playClick(400);
+      return;
+    }
+
+    let keyName = e.key;
+    if (keyName === ' ') keyName = 'Space';
+    else if (keyName === 'Control') keyName = 'Ctrl';
+    else if (keyName === 'Meta') keyName = 'Win';
+    else if (keyName.length === 1) keyName = keyName.toUpperCase();
+    else if (keyName.startsWith('Arrow')) keyName = keyName.replace('Arrow', '');
+
+    state[id] = keyName;
+    badge.textContent = keyName;
+    badge.classList.remove('listening');
+    saveState();
+    playClick(760);
+    document.removeEventListener('keydown', handler, true);
+  };
+
+  document.addEventListener('keydown', handler, true);
+}
+
+/* ============================================================
+   SEARCH FILTER
+   ============================================================ */
+function bindSearch() {
+  // Already handled via delegation
+}
+
+function filterSettings(q) {
+  document.querySelectorAll('#modSettings .setting-chip').forEach(chip => {
+    const name = chip.querySelector('.setting-name')?.textContent.toLowerCase() || '';
+    chip.style.display = q === '' || name.includes(q) ? '' : 'none';
+  });
+  document.querySelectorAll('#modSettings .settings-group').forEach(group => {
+    const visible = [...group.querySelectorAll('.setting-chip')].some(c => c.style.display !== 'none');
+    group.style.display = visible ? '' : 'none';
+  });
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+function resetModule(modKey) {
+  const mod = MODULE_DATA[modKey];
+  mod.groups.forEach((g, gi) => {
+    g.items.forEach((item, ii) => {
+      state[`${modKey}|${gi}|${ii}`] = item.v;
+    });
+  });
+  saveState();
+  renderModule(modKey);
+  playClick(500);
+  showToast('✦ Модуль сброшен');
+}
+
+/* ============================================================
+   STATS (пересчёт активных тумблеров после изменения)
+   ============================================================ */
+function updateStats() {
+  const mod = MODULE_DATA[currentModule];
+  let toggleCount = 0, activeToggles = 0;
+  mod.groups.forEach((g, gi) => {
+    g.items.forEach((item, ii) => {
+      if (item.t === 'toggle') {
+        toggleCount++;
+        if (state[`${currentModule}|${gi}|${ii}`]) activeToggles++;
+      }
+    });
+  });
+  const info = document.querySelector('.module-head-info');
+  if (info) {
+    info.innerHTML = `<span class="accent">${mod.label}</span> module · ${countItems(currentModule)} настроек · <span class="accent">${activeToggles}</span>/${toggleCount} тумблеров ON`;
+  }
+}
+
+function countItems(modKey) {
+  let c = 0;
+  MODULE_DATA[modKey].groups.forEach(g => c += g.items.length);
+  return c;
+}
+
+/* ============================================================
+   TAB SWITCH
+   ============================================================ */
 document.querySelectorAll('.side-item[data-mod]').forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll('.side-item').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     playClick(540);
-    const key = btn.dataset.mod;
-    modContent.innerHTML = renderModule(key);
-    modContent.scrollTop = 0;
+    renderModule(btn.dataset.mod);
+    document.getElementById('winContent').scrollTop = 0;
   };
 });
 
-/* ==================== PRELOADER ==================== */
+// Initial render
+renderModule('rage');
+
+/* ============================================================
+   PRELOADER
+   ============================================================ */
 const matrix = document.getElementById('dotMatrix');
 for (let i = 0; i < 25; i++) {
   const s = document.createElement('span');
@@ -1093,7 +1533,9 @@ window.addEventListener('load', () => {
   setTimeout(() => document.getElementById('preloader').classList.add('hide'), 650);
 });
 
-/* ==================== SFX ==================== */
+/* ============================================================
+   SFX
+   ============================================================ */
 let sfxEnabled = true;
 let audioCtx = null;
 function playClick(freq = 520) {
@@ -1105,7 +1547,7 @@ function playClick(freq = 520) {
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.045);
-    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
     osc.connect(gain); gain.connect(audioCtx.destination);
     osc.start(); osc.stop(audioCtx.currentTime + 0.05);
@@ -1117,7 +1559,9 @@ document.getElementById('sfxBtn').onclick = function() {
   playClick(640);
 };
 
-/* ==================== THEME ==================== */
+/* ============================================================
+   THEME
+   ============================================================ */
 const themes = [
   { id: 'bloody', label: 'Тема: Bloody' },
   { id: 'monochrome', label: 'Тема: Mono' },
@@ -1131,7 +1575,9 @@ document.getElementById('themeBtn').onclick = function() {
   playClick(600);
 };
 
-/* ==================== PARTICLE CANVAS ==================== */
+/* ============================================================
+   PARTICLE CANVAS
+   ============================================================ */
 const canvas = document.getElementById('space-canvas');
 const ctx = canvas.getContext('2d');
 let w, h, particles = [];
@@ -1141,8 +1587,7 @@ function resize() {
   w = canvas.width = window.innerWidth;
   h = canvas.height = window.innerHeight;
   particles = Array.from({ length: 85 }, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h,
+    x: Math.random() * w, y: Math.random() * h,
     vx: (Math.random() - 0.5) * 0.25,
     vy: (Math.random() - 0.5) * 0.25,
     r: Math.random() * 1.5 + 0.5
@@ -1185,13 +1630,17 @@ function animateCanvas() {
 }
 animateCanvas();
 
-/* ==================== LIVE STATS ==================== */
+/* ============================================================
+   LIVE STATS
+   ============================================================ */
 setInterval(() => {
   document.getElementById('fpsVal').textContent = (238 + Math.floor(Math.random() * 4)) + ' FPS';
   document.getElementById('pingVal').textContent = (13 + Math.floor(Math.random() * 3)) + ' MS';
 }, 1400);
 
-/* ==================== DRAG HUD ==================== */
+/* ============================================================
+   DRAG HUD
+   ============================================================ */
 document.querySelectorAll('[data-drag]').forEach(el => {
   let dragging = false, ox = 0, oy = 0;
   el.addEventListener('mousedown', e => {
@@ -1213,7 +1662,9 @@ document.querySelectorAll('[data-drag]').forEach(el => {
   window.addEventListener('mouseup', () => { dragging = false; });
 });
 
-/* ==================== LOADSTRING COPY ==================== */
+/* ============================================================
+   LOADSTRING COPY
+   ============================================================ */
 const LOADSTRING = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/kepo4ka-variable/omg/refs/heads/main/penis.lua"))()';
 
 function copyLoadstring() {
@@ -1228,17 +1679,13 @@ function copyLoadstring() {
 function fallbackCopy() {
   const ta = document.createElement('textarea');
   ta.value = LOADSTRING;
-  ta.style.position = 'fixed';
-  ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.select();
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
   try {
     document.execCommand('copy');
     showToast('✦ Скопировано в буфер');
     flashCopyBtn();
-  } catch (e) {
-    showToast('Не удалось скопировать');
-  }
+  } catch (e) { showToast('Не удалось скопировать'); }
   document.body.removeChild(ta);
 }
 function flashCopyBtn() {
@@ -1248,6 +1695,15 @@ function flashCopyBtn() {
   btn.textContent = 'Готово';
   setTimeout(() => btn.textContent = original, 1600);
 }
+function copyToClipboard(text, message) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('✦ ' + message);
+      playClick(700);
+    });
+  }
+}
+
 let toastTimer;
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -1257,13 +1713,17 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ==================== FAQ ==================== */
+/* ============================================================
+   FAQ
+   ============================================================ */
 function toggleFaq(item) {
   item.classList.toggle('open');
   playClick(460);
 }
 
-/* ==================== MODAL ==================== */
+/* ============================================================
+   MODAL
+   ============================================================ */
 function openModal(type, payload = '') {
   playClick(580);
   document.getElementById('modalTitle').textContent = 'Уведомление';
@@ -1274,7 +1734,9 @@ function closeModal() {
   document.getElementById('modalBackdrop').classList.remove('open');
 }
 
-/* ==================== SMOOTH SCROLL ==================== */
+/* ============================================================
+   SMOOTH SCROLL
+   ============================================================ */
 document.querySelectorAll('a[href^="#"]').forEach(link => {
   link.addEventListener('click', (e) => {
     const href = link.getAttribute('href');
